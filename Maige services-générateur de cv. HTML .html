@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Générateur de CV gratuit | Maige Services</title>
+<style>
+:root{--teal:#116466;--ink:#20252b;--muted:#64748b;--line:#dbe2e8;--bg:#f4f7f8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink);line-height:1.5}
+.wrap{max-width:900px;margin:24px auto;padding:16px}
+header{text-align:center;background:var(--teal);color:#fff;padding:26px 18px;border-radius:14px 14px 0 0}
+header h1{margin:0;font-size:25px;letter-spacing:.5px}
+header p{margin:6px 0 0}
+main{background:#fff;padding:22px;border-radius:0 0 14px 14px;box-shadow:0 4px 18px #18343a12}
+.intro{color:var(--muted);margin-top:0}
+fieldset{border:1px solid var(--line);border-radius:10px;margin:18px 0;padding:16px}
+legend{font-weight:700;color:var(--teal);padding:0 7px}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+input,textarea{width:100%;font:16px Arial;padding:11px;border:1px solid #cbd5df;border-radius:7px;background:#fff}
+textarea{min-height:95px;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+button{border:0;border-radius:8px;padding:12px 18px;font-weight:700;font-size:15px;cursor:pointer;background:var(--teal);color:#fff}
+button.secondary{background:#64748b}
+button.light{background:#e8f0f0;color:var(--teal)}
+#preview{display:none;margin-top:24px}
+.cv{background:white;border:1px solid var(--line);padding:28px;max-width:800px;margin:auto}
+.cvhead{background:var(--teal);color:white;text-align:center;padding:22px;margin:-28px -28px 22px}
+.cvhead h2{margin:0;font-size:27px}
+.cvhead p{margin:5px 0}
+.cvsection{margin:20px 0}
+.cvsection h3{font-size:15px;color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:5px;letter-spacing:.5px}
+.cvsection .content{white-space:pre-wrap;overflow-wrap:anywhere}
+.note{font-size:12px;color:var(--muted);text-align:center;margin-top:18px}
+@media(max-width:600px){.wrap{margin:0;padding:0}header,main{border-radius:0}.grid{grid-template-columns:1fr}main{padding:16px}.cv{padding:18px}.cvhead{margin:-18px -18px 18px}}
+@media print{
+body{background:#fff}.wrap{max-width:none;margin:0;padding:0}header, #formArea,.intro,.actions,.note{display:none!important}
+main{padding:0;box-shadow:none}#preview{display:block!important;margin:0}.cv{border:0;padding:18mm;max-width:none}
+.cvhead{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>MAIGE SERVICES</h1><p>Générateur de CV gratuit</p></header>
+<main>
+<div id="formArea">
+<p class="intro">Remplissez les rubriques ci-dessous. Les informations restent dans votre navigateur et ne sont pas envoyées à Maige Services.</p>
+<form id="cvForm">
+<fieldset><legend>1. Informations personnelles</legend>
+<div class="grid">
+<div><label for="name">Nom et prénom *</label><input id="name" required placeholder="Votre nom complet"></div>
+<div><label for="job">Profession ou poste recherché *</label><input id="job" required placeholder="Ex. : Technicien de maintenance"></div>
+<div><label for="phone">Téléphone</label><input id="phone" type="tel" placeholder="+241 ..."></div>
+<div><label for="email">Adresse e-mail</label><input id="email" type="email" placeholder="nom@exemple.com"></div>
+<div><label for="city">Ville et pays</label><input id="city" placeholder="Libreville, Gabon"></div>
+<div><label for="linkedin">Lien professionnel (facultatif)</label><input id="linkedin" placeholder="LinkedIn ou portfolio"></div>
+</div></fieldset>
+<fieldset><legend>2. Profil professionnel</legend><label for="profile">Présentez-vous en quelques phrases</label><textarea id="profile" placeholder="Votre expérience, vos points forts et votre objectif professionnel..."></textarea></fieldset>
+<fieldset><legend>3. Expériences professionnelles</legend><label for="experience">Postes, entreprises, dates et missions</label><textarea id="experience" placeholder="2022–2025 | Technicien | Entreprise ABC&#10;• Maintenance des équipements&#10;• Suivi des interventions"></textarea></fieldset>
+<fieldset><legend>4. Formations et diplômes</legend><label for="education">Diplômes, établissements et années</label><textarea id="education" placeholder="2021 | BTS ... | Établissement ..."></textarea></fieldset>
+<fieldset><legend>5. Compétences</legend><label for="skills">Compétences professionnelles et informatiques</label><textarea id="skills" placeholder="Maintenance, gestion d'équipe, Word, Excel..."></textarea></fieldset>
+<fieldset><legend>6. Langues</legend><label for="languages">Langues et niveaux</label><textarea id="languages" placeholder="Français : courant&#10;Anglais : intermédiaire"></textarea></fieldset>
+<fieldset><legend>7. Informations complémentaires</legend><label for="other">Certifications, permis, centres d'intérêt (facultatif)</label><textarea id="other"></textarea></fieldset>
+<div class="actions"><button type="submit">Créer mon CV</button><button type="reset" class="secondary">Effacer le formulaire</button></div>
+</form>
+</div>
+<section id="preview" aria-live="polite">
+<div class="actions"><button type="button" onclick="window.print()">Imprimer / Enregistrer en PDF</button><button type="button" class="secondary" id="editBtn">Modifier mon CV</button></div>
+<article class="cv" id="cvOutput"></article>
+</section>
+<p class="note">Maige Services — Un outil gratuit pour préparer votre candidature.</p>
+</main></div>
+<script>
+(function(){
+const form=document.getElementById('cvForm');
+const fields=[
+['profile','PROFIL PROFESSIONNEL'],['experience','EXPÉRIENCES PROFESSIONNELLES'],
+['education','FORMATIONS ET DIPLÔMES'],['skills','COMPÉTENCES'],['languages','LANGUES'],['other','INFORMATIONS COMPLÉMENTAIRES']
+];
+const get=id=>document.getElementById(id).value.trim();
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+form.addEventListener('submit',function(e){
+e.preventDefault();
+if(!form.reportValidity())return;
+const name=get('name'),job=get('job');
+let html='<div class="cvhead"><h2>'+esc(name)+'</h2><p>'+esc(job)+'</p><p>'+['phone','email','city','linkedin'].map(get).filter(Boolean).map(esc).join(' &nbsp; | &nbsp; ')+'</p></div>';
+fields.forEach(([id,title])=>{const value=get(id);if(value)html+='<section class="cvsection"><h3>'+title+'</h3><div class="content">'+esc(value)+'</div></section>';});
+html+='<p style="text-align:center;color:#64748b;font-size:11px;margin-top:30px">CV préparé avec Maige Services</p>';
+document.getElementById('cvOutput').innerHTML=html;
+document.getElementById('formArea').style.display='none';
+document.getElementById('preview').style.display='block';
+window.scrollTo({top:0,behavior:'smooth'});
+});
+document.getElementById('editBtn').addEventListener('click',()=>{
+document.getElementById('preview').style.display='none';
+document.getElementById('formArea').style.display='block';
+window.scrollTo({top:0,behavior:'smooth'});
+});
+})();
+</script>
+</body>
+</html>
