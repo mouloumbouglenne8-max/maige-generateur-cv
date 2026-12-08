@@ -1,0 +1,247 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Générateur de CV professionnel | Maige Services</title>
+<style>
+:root{--navy:#102746;--gold:#c69b42;--bg:#f3f5f8}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#222}
+header{background:var(--navy);color:white;text-align:center;padding:22px 12px}
+header h1{margin:0;font-size:24px}
+header p{margin:8px 0 0;color:#f0d28b}
+main{max-width:1100px;margin:20px auto;padding:12px}
+.panel{background:white;border-radius:12px;padding:18px;margin-bottom:18px;box-shadow:0 2px 10px #0000000d}
+h2{color:var(--navy);font-size:20px;margin-top:0}
+h3{color:var(--navy)}
+label{display:block;font-weight:bold;margin:12px 0 5px}
+input,textarea,select{width:100%;padding:11px;border:1px solid #ccd2da;border-radius:7px;font-size:15px}
+textarea{min-height:75px;resize:vertical}
+button{border:0;border-radius:7px;padding:12px 16px;font-weight:bold;cursor:pointer;margin:5px 3px}
+.primary{background:var(--navy);color:white}
+.gold{background:var(--gold);color:#171717}
+.light{background:#e9edf2;color:#172b45}
+button:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#preview{background:white;border:1px solid #ddd;min-height:500px;padding:25px;overflow-wrap:anywhere}
+.cv-head{background:#102746;color:white;padding:22px;margin:-25px -25px 20px}
+.cv-head h1{margin:0 0 8px}
+.cv-section{margin:20px 0}
+.cv-section h3{border-bottom:2px solid var(--gold);padding-bottom:6px}
+.cv-item{margin:12px 0}
+.cv-item strong{display:block}
+.template-modern .cv-head{background:#245b65}
+.template-elegant .cv-head{background:#34313c;text-align:center;border-bottom:5px solid var(--gold)}
+.template-elegant .cv-section h3{text-align:center}
+.small{font-size:13px;color:#666}
+.notice{background:#fff6df;border-left:4px solid var(--gold);padding:12px;border-radius:5px}
+#status{font-weight:bold;color:#17633b}
+@media(max-width:700px){.grid{grid-template-columns:1fr}main{padding:8px}#preview{padding:18px}.cv-head{margin:-18px -18px 18px}}
+@media print{
+ body{background:white}
+ header,.no-print,#editor{display:none!important}
+ main{margin:0;padding:0;max-width:none}
+ .panel{box-shadow:none;border:0;padding:0}
+ #preview{border:0;padding:20px}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>MAIGE SERVICES</h1>
+<p>Générateur de CV professionnel</p>
+</header>
+
+<main>
+<section class="panel" id="editor">
+<h2>1. Choisissez votre modèle</h2>
+<select id="template" onchange="updatePreview()">
+<option value="template-classic">Classique</option>
+<option value="template-modern">Moderne</option>
+<option value="template-elegant">Élégant</option>
+</select>
+
+<h2 style="margin-top:25px">2. Informations personnelles</h2>
+<div class="grid">
+<div><label>Nom et prénom</label><input id="name" placeholder="Ex. Jean Dupont" oninput="updatePreview()"></div>
+<div><label>Poste recherché</label><input id="job" placeholder="Ex. Assistant administratif" oninput="updatePreview()"></div>
+<div><label>Téléphone</label><input id="phone" placeholder="Votre numéro" oninput="updatePreview()"></div>
+<div><label>Adresse e-mail</label><input id="email" type="email" placeholder="Votre adresse e-mail" oninput="updatePreview()"></div>
+<div><label>Ville / Adresse</label><input id="address" placeholder="Ville, pays" oninput="updatePreview()"></div>
+<div><label>Date de naissance</label><input id="birth" placeholder="Jour / Mois / Année" oninput="updatePreview()"></div>
+</div>
+
+<label>Profil professionnel</label>
+<textarea id="profile" placeholder="Présentez brièvement votre parcours et vos objectifs." oninput="updatePreview()"></textarea>
+
+<h2 style="margin-top:25px">3. Formations</h2>
+<div id="education-list"></div>
+<button class="light" type="button" onclick="addEducation()">+ Ajouter une formation</button>
+
+<h2 style="margin-top:25px">4. Expériences professionnelles</h2>
+<div id="experience-list"></div>
+<button class="light" type="button" onclick="addExperience()">+ Ajouter une expérience</button>
+
+<h2 style="margin-top:25px">5. Compétences et langues</h2>
+<label>Compétences</label>
+<textarea id="skills" placeholder="Ex. Informatique, communication, gestion..." oninput="updatePreview()"></textarea>
+<label>Langues</label>
+<textarea id="languages" placeholder="Ex. Français : courant ; Anglais : intermédiaire" oninput="updatePreview()"></textarea>
+<label>Centres d'intérêt</label>
+<textarea id="interests" placeholder="Vos loisirs et centres d'intérêt" oninput="updatePreview()"></textarea>
+
+<button class="primary" type="button" onclick="updatePreview()">Actualiser l'aperçu</button>
+<button class="light" type="button" onclick="resetForm()">Effacer le formulaire</button>
+</section>
+
+<section class="panel">
+<h2>6. Aperçu de votre CV</h2>
+<p class="small">Vérifiez soigneusement vos informations avant de commander.</p>
+<div id="preview" class="template-classic">
+<div class="cv-head">
+<h1 id="p-name">Votre nom et prénom</h1>
+<div id="p-job">Poste recherché</div>
+<p id="p-contact">Téléphone · E-mail · Adresse</p>
+</div>
+<div class="cv-section"><h3>PROFIL PROFESSIONNEL</h3><p id="p-profile">Votre présentation apparaîtra ici.</p></div>
+<div class="cv-section"><h3>FORMATIONS</h3><div id="p-education">Vos formations apparaîtront ici.</div></div>
+<div class="cv-section"><h3>EXPÉRIENCES PROFESSIONNELLES</h3><div id="p-experience">Vos expériences apparaîtront ici.</div></div>
+<div class="cv-section"><h3>COMPÉTENCES</h3><p id="p-skills"></p></div>
+<div class="cv-section"><h3>LANGUES</h3><p id="p-languages"></p></div>
+<div class="cv-section"><h3>CENTRES D'INTÉRÊT</h3><p id="p-interests"></p></div>
+</div>
+</section>
+
+<section class="panel no-print">
+<h2>7. Commander votre CV professionnel</h2>
+<p><strong>Prix : 1 000 FCFA</strong></p>
+<div class="notice">
+La création et la prévisualisation sont gratuites. Après paiement et vérification de votre preuve, Maige Services vous remettra votre CV en PDF.
+</div>
+<h3>Moyens de paiement</h3>
+<label>Mode de paiement</label>
+<select id="payment">
+<option value="Airtel Money">Airtel Money</option>
+<option value="Moov Money">Moov Money</option>
+</select>
+<p class="small">Les coordonnées de paiement seront communiquées par Maige Services avant le règlement.</p>
+<label>Référence de transaction (si disponible)</label>
+<input id="reference" placeholder="Référence du paiement">
+<button class="gold" onclick="orderCV()">Envoyer ma demande sur WhatsApp</button>
+<p id="status"></p>
+<p class="small">Maige Services – Services éducatifs et administratifs au Gabon.</p>
+</section>
+</main>
+
+<script>
+let educationCount=0;
+let experienceCount=0;
+
+function addEducation(){
+ educationCount++;
+ const box=document.createElement("div");
+ box.className="panel";
+ box.innerHTML=`
+ <h3>Formation ${educationCount}</h3>
+ <label>Diplôme ou formation</label>
+ <input class="edu-title" placeholder="Ex. Baccalauréat">
+ <label>Établissement</label>
+ <input class="edu-school" placeholder="Nom de l'établissement">
+ <label>Année ou période</label>
+ <input class="edu-date" placeholder="Ex. 2022 - 2023">
+ `;
+ document.getElementById("education-list").appendChild(box);
+ box.querySelectorAll("input").forEach(x=>x.addEventListener("input",updatePreview));
+ updatePreview();
+}
+
+function addExperience(){
+ experienceCount++;
+ const box=document.createElement("div");
+ box.className="panel";
+ box.innerHTML=`
+ <h3>Expérience ${experienceCount}</h3>
+ <label>Poste occupé</label>
+ <input class="exp-title" placeholder="Ex. Secrétaire">
+ <label>Entreprise</label>
+ <input class="exp-company" placeholder="Nom de l'entreprise">
+ <label>Période</label>
+ <input class="exp-date" placeholder="Ex. 2023 - 2025">
+ <label>Missions et réalisations</label>
+ <textarea class="exp-tasks" placeholder="Décrivez vos missions"></textarea>
+ `;
+ document.getElementById("experience-list").appendChild(box);
+ box.querySelectorAll("input,textarea").forEach(x=>x.addEventListener("input",updatePreview));
+ updatePreview();
+}
+
+function value(id){
+ return document.getElementById(id).value.trim();
+}
+function safe(text){
+ return text.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function updatePreview(){
+ const name=value("name")||"Votre nom et prénom";
+ document.getElementById("p-name").textContent=name;
+ document.getElementById("p-job").textContent=value("job")||"Poste recherché";
+ const contact=[value("phone"),value("email"),value("address")].filter(Boolean).join(" · ");
+ document.getElementById("p-contact").textContent=contact;
+ document.getElementById("p-profile").textContent=value("profile")||"Votre présentation apparaîtra ici.";
+ document.getElementById("p-skills").textContent=value("skills");
+ document.getElementById("p-languages").textContent=value("languages");
+ document.getElementById("p-interests").textContent=value("interests");
+
+ let edu="";
+ document.querySelectorAll("#education-list .panel").forEach(box=>{
+  const title=box.querySelector(".edu-title").value;
+  const school=box.querySelector(".edu-school").value;
+  const date=box.querySelector(".edu-date").value;
+  if(title||school||date) edu+=`<div class="cv-item"><strong>${safe(title)}</strong>${safe(school)} ${safe(date)}</div>`;
+ });
+ document.getElementById("p-education").innerHTML=edu||"À compléter";
+
+ let exp="";
+ document.querySelectorAll("#experience-list .panel").forEach(box=>{
+  const title=box.querySelector(".exp-title").value;
+  const company=box.querySelector(".exp-company").value;
+  const date=box.querySelector(".exp-date").value;
+  const tasks=box.querySelector(".exp-tasks").value;
+  if(title||company||date||tasks) exp+=`<div class="cv-item"><strong>${safe(title)}</strong>${safe(company)} · ${safe(date)}<p>${safe(tasks)}</p></div>`;
+ });
+ document.getElementById("p-experience").innerHTML=exp||"À compléter";
+ const preview=document.getElementById("preview");
+ preview.className=value("template");
+}
+function resetForm(){
+ if(!confirm("Effacer toutes les informations saisies ?"))return;
+ document.querySelectorAll("#editor input,#editor textarea").forEach(x=>x.value="");
+ document.getElementById("education-list").innerHTML="";
+ document.getElementById("experience-list").innerHTML="";
+ educationCount=0;experienceCount=0;updatePreview();
+}
+function orderCV(){
+ const name=value("name");
+ if(!name){
+  alert("Veuillez renseigner votre nom et prénom.");
+  return;
+ }
+ const payment=value("payment");
+ const ref=value("reference")||"Non renseignée";
+ const summary=
+ "Bonjour Maige Services. Je souhaite commander mon CV professionnel au prix de 1 000 FCFA.%0A"+
+ "Nom : "+encodeURIComponent(name)+"%0A"+
+ "Poste recherché : "+encodeURIComponent(value("job"))+"%0A"+
+ "Paiement prévu : "+encodeURIComponent(payment)+"%0A"+
+ "Référence de transaction : "+encodeURIComponent(ref)+"%0A"+
+ "Merci de m'indiquer les coordonnées de paiement et la procédure d'envoi de ma preuve.";
+ window.open("https://wa.me/24165274677?text="+summary,"_blank");
+}
+addEducation();
+addExperience();
+updatePreview();
+</script>
+</body>
+</html>
