@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -40,8 +39,28 @@ button{border:0;border-radius:6px;padding:11px 15px;font-weight:bold;cursor:poin
 #preview.elegant .contact{text-align:center}
 .note{font-size:13px;color:#555;line-height:1.5}
 footer{text-align:center;padding:20px;color:#555;font-size:13px}
+
+/* ===== Système de paiement manuel ===== */
+.status{display:flex;align-items:center;gap:8px;padding:11px 13px;border-radius:8px;font-weight:bold;font-size:14px;margin:12px 0}
+.status.locked{background:#fdf3e1;color:#8a5d0a;border:1px solid #ecd199}
+.status.unlocked{background:#e6f4ea;color:#1e6b34;border:1px solid #a9d8b6}
+.pay-box{background:#f7f9fc;border:1px solid #dde3ec;border-radius:8px;padding:12px 14px;margin:12px 0}
+.pay-box ol{margin:8px 0 0;padding-left:20px;font-size:13px;line-height:1.7;color:#333}
+.ref-box{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--navy);color:white;border-radius:8px;padding:10px 14px;margin:12px 0;font-size:13px}
+.ref-box strong{color:#e5c77f;font-size:17px;letter-spacing:1px}
+.ref-box button{margin:0;padding:6px 10px;font-size:12px;background:#ffffff22;color:white}
+.proof{background:#25d366;color:#0b2b17;width:100%;font-size:15px}
+.unlock{background:var(--navy);color:white;width:100%;font-size:15px}
+.download{background:var(--navy);color:white;width:100%;font-size:16px}
+.download:disabled{background:#c9ced6;color:#777;cursor:not-allowed}
+.code-input{text-transform:uppercase;letter-spacing:2px;text-align:center;font-weight:bold}
+.admin-box{display:none;border:2px dashed #9b2222;border-radius:8px;padding:12px 14px;margin:18px 0;background:#fff8f8}
+.admin-box h3{color:#9b2222;margin-top:0}
+.admin-out{font-size:22px;font-weight:bold;letter-spacing:3px;color:var(--navy);text-align:center;margin:10px 0 0;word-break:break-all}
 @media(max-width:750px){main{grid-template-columns:1fr}.panel{padding:14px}}
 @media print{body{background:white}header,.editor,.no-print,footer{display:none!important}main{display:block;margin:0;padding:0}.panel{box-shadow:none;padding:0}#preview{min-height:0}#preview:after{content:"APERÇU – NON FINAL"}}
+/* CV débloqué : le filigrane « aperçu » disparaît (écran + impression) */
+#preview.paid:after{content:none!important;display:none!important}
 </style>
 </head>
 <body>
@@ -101,17 +120,56 @@ footer{text-align:center;padding:20px;color:#555;font-size:13px}
 <textarea id="interests" placeholder="Vos loisirs et centres d'intérêt..." oninput="updatePreview()"></textarea>
 
 <h2>5. Commander le CV final</h2>
-<p class="note">La création et l'aperçu sont gratuits. Pour recevoir votre CV final, le tarif est de <strong>1 000 FCFA</strong>.</p>
+<p class="note">La création et l'aperçu sont gratuits. Pour télécharger votre CV final en PDF, le tarif est de <strong>1 000 FCFA</strong>. Le téléchargement reste bloqué jusqu'à la validation de votre paiement par Maige Services.</p>
+
+<div id="statusBox" class="status locked">🔒 Téléchargement PDF verrouillé – paiement non validé</div>
+
+<div class="ref-box">
+<div>Votre référence de commande<br><strong id="refText">—</strong></div>
+<button type="button" onclick="changeRef()">Utiliser une autre référence</button>
+</div>
 
 <label>Moyen de paiement</label>
-<select id="payment">
+<select id="payment" onchange="updatePayInfo()">
 <option value="Airtel Money">Airtel Money</option>
 <option value="Moov Money">Moov Money</option>
 </select>
 
-<p class="note">Après confirmation de votre paiement, Maige Services vous transmettra votre CV final au format PDF.</p>
+<div class="pay-box">
+<strong>Comment débloquer votre CV ?</strong>
+<ol>
+<li>Envoyez <strong>1 000 FCFA</strong> par <strong id="payMethodText">Airtel Money</strong> <span id="payNumberText"></span></li>
+<li>Indiquez votre référence <strong class="refInline">—</strong> si possible dans le motif du transfert.</li>
+<li>Cliquez sur « Envoyer ma preuve de paiement » et transmettez la capture d'écran ou le SMS de confirmation à Maige Services sur WhatsApp.</li>
+<li>Après vérification manuelle, Maige Services vous envoie un <strong>code de déblocage</strong>. Saisissez-le ci-dessous pour télécharger votre CV.</li>
+</ol>
+</div>
+
 <button class="order" type="button" onclick="orderCV()">Commander mon CV – 1 000 FCFA</button>
-<p class="note">La commande s'effectue par WhatsApp. Les coordonnées de paiement seront communiquées lors de la confirmation.</p>
+<button class="proof" type="button" onclick="sendProof()">📎 Envoyer ma preuve de paiement sur WhatsApp</button>
+
+<div id="unlockBox">
+<label>Code de déblocage reçu de Maige Services</label>
+<input id="unlockCode" class="code-input" placeholder="XXXX-XXXX" autocomplete="off" maxlength="12">
+<button class="unlock" type="button" onclick="unlockCV()">🔓 Débloquer mon CV</button>
+</div>
+
+<button class="download" id="downloadBtn" type="button" onclick="downloadPDF()" disabled>⬇ Télécharger mon CV (PDF)</button>
+<p class="note" id="downloadNote">Le bouton de téléchargement s'activera après validation de votre paiement. Conservez votre référence de commande.</p>
+
+<p class="note">La commande et l'envoi de la preuve s'effectuent par WhatsApp. Aucun CV final n'est téléchargeable sans validation manuelle par Maige Services.</p>
+
+<!-- Espace administrateur : visible uniquement avec l'adresse se terminant par #admin -->
+<div class="admin-box no-print" id="adminBox">
+<h3>🔐 Espace administrateur Maige Services</h3>
+<p class="note">Après avoir vérifié le paiement reçu, saisissez la référence du client pour générer son code de déblocage, puis envoyez-le-lui sur WhatsApp.</p>
+<label>Code PIN administrateur</label>
+<input id="adminPin" type="password" placeholder="PIN administrateur" autocomplete="off">
+<label>Référence du client</label>
+<input id="adminRef" placeholder="Ex. : MS-AB12CD" autocomplete="off">
+<button class="unlock" type="button" onclick="generateCode()">Générer le code de déblocage</button>
+<div class="admin-out" id="adminOut"></div>
+</div>
 </section>
 
 <section class="panel">
@@ -157,6 +215,17 @@ footer{text-align:center;padding:20px;color:#555;font-size:13px}
 <footer>© Maige Services – Vos services, notre engagement !</footer>
 
 <script>
+/* =====================================================
+   CONFIGURATION MAIGE SERVICES  (à personnaliser)
+   ===================================================== */
+const CONFIG={
+ WHATSAPP:"24165274677",          // Numéro WhatsApp de Maige Services
+ AIRTEL_NUMBER:"",                // Numéro de réception Airtel Money (ex. "074 00 00 00")
+ MOOV_NUMBER:"",                  // Numéro de réception Moov Money (ex. "060 00 00 00")
+ SECRET:"MAIGE-SECRET-A-CHANGER-2026", // Clé secrète servant à générer les codes : à changer !
+ ADMIN_PIN:"CHANGER-MOI"          // PIN de l'espace administrateur : à changer !
+};
+
 let educationCount=0;
 let experienceCount=0;
 
@@ -251,6 +320,7 @@ function updatePreview(){
  preview.className="";
  if(value("template")==="modern")preview.classList.add("modern");
  if(value("template")==="elegant")preview.classList.add("elegant");
+ if(isUnlocked())preview.classList.add("paid");
 }
 
 function orderCV(){
@@ -261,6 +331,7 @@ function orderCV(){
  }
  const message=
  "Bonjour Maige Services, je souhaite commander mon CV professionnel.%0A"+
+ "Référence : "+encodeURIComponent(getRef())+"%0A"+
  "Nom : "+encodeURIComponent(value("name"))+"%0A"+
  "Profession : "+encodeURIComponent(value("job"))+"%0A"+
  "Téléphone : "+encodeURIComponent(value("phone"))+"%0A"+
@@ -268,12 +339,183 @@ function orderCV(){
  "Paiement choisi : "+encodeURIComponent(value("payment"))+"%0A"+
  "Prix : 1 000 FCFA.%0A"+
  "Merci de m'indiquer la procédure de paiement.";
- window.open("https://wa.me/24165274677?text="+message,"_blank");
+ window.open("https://wa.me/"+CONFIG.WHATSAPP+"?text="+message,"_blank");
 }
+
+/* =====================================================
+   PAIEMENT MANUEL + DÉBLOCAGE DU TÉLÉCHARGEMENT PDF
+   ===================================================== */
+const LS_REF="maige_cv_ref";
+const LS_CODE="maige_cv_code";
+
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+
+let memRef=null; // secours si le stockage du navigateur est indisponible
+
+function newRef(){
+ const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+ let s="";
+ for(let i=0;i<6;i++)s+=chars[Math.floor(Math.random()*chars.length)];
+ return "MS-"+s;
+}
+
+function getRef(){
+ let r=lsGet(LS_REF)||memRef;
+ if(!r){r=newRef();memRef=r;lsSet(LS_REF,r);}
+ return r;
+}
+
+function cyrb53(str,seed=0){
+ let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;
+ for(let i=0,ch;i<str.length;i++){
+  ch=str.charCodeAt(i);
+  h1=Math.imul(h1^ch,2654435761);
+  h2=Math.imul(h2^ch,1597334677);
+ }
+ h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+ h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+ return 4294967296*(2097151&h2)+(h1>>>0);
+}
+
+function codeFor(ref){
+ const s=cyrb53(ref.trim().toUpperCase()+"|"+CONFIG.SECRET).toString(36).toUpperCase().padStart(8,"0").slice(-8);
+ return s.slice(0,4)+"-"+s.slice(4);
+}
+
+function normalizeCode(c){
+ const s=(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+ return s.length===8 ? s.slice(0,4)+"-"+s.slice(4) : s;
+}
+
+function isUnlocked(){
+ const saved=lsGet(LS_CODE)||memCode;
+ return !!saved && saved===codeFor(getRef());
+}
+let memCode=null;
+
+function updateLockUI(){
+ const unlocked=isUnlocked();
+ const status=document.getElementById("statusBox");
+ const btn=document.getElementById("downloadBtn");
+ const note=document.getElementById("downloadNote");
+ document.getElementById("refText").textContent=getRef();
+ document.querySelectorAll(".refInline").forEach(e=>e.textContent=getRef());
+ if(unlocked){
+  status.className="status unlocked";
+  status.textContent="✅ Paiement validé – téléchargement PDF débloqué";
+  btn.disabled=false;
+  note.textContent="Dans la fenêtre qui s'ouvre, choisissez « Enregistrer au format PDF » comme imprimante de destination.";
+  document.getElementById("unlockBox").style.display="none";
+ }else{
+  status.className="status locked";
+  status.textContent="🔒 Téléchargement PDF verrouillé – paiement non validé";
+  btn.disabled=true;
+  note.textContent="Le bouton de téléchargement s'activera après validation de votre paiement. Conservez votre référence de commande.";
+  document.getElementById("unlockBox").style.display="block";
+ }
+ document.getElementById("preview").classList.toggle("paid",unlocked);
+}
+
+function updatePayInfo(){
+ const method=value("payment");
+ document.getElementById("payMethodText").textContent=method;
+ const num=method==="Moov Money"?CONFIG.MOOV_NUMBER:CONFIG.AIRTEL_NUMBER;
+ document.getElementById("payNumberText").innerHTML=num
+  ? "au numéro <strong></strong>."
+  : "(le numéro de paiement vous sera communiqué par Maige Services sur WhatsApp).";
+ if(num)document.querySelector("#payNumberText strong").textContent=num;
+}
+
+function changeRef(){
+ const r=prompt("Saisissez votre référence de commande existante (ex. : MS-AB12CD) :");
+ if(!r)return;
+ const clean=r.trim().toUpperCase();
+ if(!/^MS-[A-Z0-9]{6}$/.test(clean)){
+  alert("Référence invalide. Elle doit ressembler à : MS-AB12CD");
+  return;
+ }
+ memRef=clean;
+ lsSet(LS_REF,clean);
+ try{localStorage.removeItem(LS_CODE);}catch(e){}
+ memCode=null;
+ updateLockUI();
+}
+
+function sendProof(){
+ if(!value("name")){
+  alert("Veuillez renseigner votre nom et prénom avant d'envoyer votre preuve de paiement.");
+  document.getElementById("name").focus();
+  return;
+ }
+ const msg=
+ "Bonjour Maige Services, voici ma preuve de paiement pour mon CV professionnel.\n"+
+ "Référence : "+getRef()+"\n"+
+ "Nom : "+value("name")+"\n"+
+ "Téléphone : "+value("phone")+"\n"+
+ "Paiement effectué par : "+value("payment")+"\n"+
+ "Montant : 1 000 FCFA\n"+
+ "Je joins ci-dessous la capture d'écran / le SMS de confirmation. Merci de valider mon paiement et de m'envoyer mon code de déblocage.";
+ window.open("https://wa.me/"+CONFIG.WHATSAPP+"?text="+encodeURIComponent(msg),"_blank");
+}
+
+function unlockCV(){
+ const entered=normalizeCode(document.getElementById("unlockCode").value);
+ if(!entered){alert("Veuillez saisir votre code de déblocage.");return;}
+ if(entered===codeFor(getRef())){
+  memCode=entered;
+  lsSet(LS_CODE,entered);
+  document.getElementById("unlockCode").value="";
+  updateLockUI();
+  alert("Paiement validé. Votre téléchargement PDF est débloqué.");
+ }else{
+  alert("Code incorrect. Vérifiez le code reçu de Maige Services pour la référence "+getRef()+".");
+ }
+}
+
+function downloadPDF(){
+ if(!isUnlocked()){
+  alert("Téléchargement verrouillé : votre paiement n'a pas encore été validé par Maige Services.");
+  return;
+ }
+ if(!value("name")){
+  alert("Veuillez renseigner votre nom et prénom avant de télécharger votre CV.");
+  document.getElementById("name").focus();
+  return;
+ }
+ updatePreview();
+ const oldTitle=document.title;
+ document.title="CV - "+value("name");
+ window.print();
+ setTimeout(()=>{document.title=oldTitle;},1500);
+}
+
+/* ----- Espace administrateur (#admin) ----- */
+function showAdmin(){
+ document.getElementById("adminBox").style.display=(location.hash==="#admin")?"block":"none";
+}
+
+function generateCode(){
+ if(document.getElementById("adminPin").value!==CONFIG.ADMIN_PIN){
+  alert("PIN administrateur incorrect.");
+  return;
+ }
+ const ref=document.getElementById("adminRef").value.trim().toUpperCase();
+ if(!/^MS-[A-Z0-9]{6}$/.test(ref)){
+  alert("Référence invalide. Format attendu : MS-AB12CD");
+  return;
+ }
+ document.getElementById("adminOut").textContent=codeFor(ref);
+}
+
+window.addEventListener("hashchange",showAdmin);
 
 addEducation();
 addExperience();
+updatePayInfo();
+updateLockUI();
 updatePreview();
+showAdmin();
 </script>
 </body>
 </html>
