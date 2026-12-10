@@ -24,7 +24,7 @@ button{border:0;border-radius:6px;padding:11px 15px;font-weight:bold;cursor:poin
 .remove{background:#f8e5e5;color:#9b2222;padding:7px 10px}
 .field-group{border:1px solid #ddd;border-radius:8px;padding:12px;margin:12px 0}
 #preview{background:white;padding:25px;min-height:600px;position:relative;overflow:hidden}
-#preview:after{content:"APERÇU GRATUIT – NON FINAL";position:absolute;top:48%;left:5%;width:90%;text-align:center;font-size:25px;font-weight:bold;color:#c69b4230;transform:rotate(-25deg);pointer-events:none}
+#preview:after{content:var(--wm,"APERÇU");position:absolute;top:-30%;left:-30%;width:160%;height:160%;overflow:hidden;text-align:center;font-size:30px;font-weight:bold;line-height:3;color:rgba(155,34,34,.17);transform:rotate(-28deg);pointer-events:none;z-index:2}
 .cv-name{font-size:27px;color:var(--navy);margin:0}
 .cv-job{color:#9a742e;font-size:16px;margin:6px 0 18px}
 .cv-section{margin-top:22px;position:relative}
@@ -34,13 +34,9 @@ button{border:0;border-radius:6px;padding:11px 15px;font-weight:bold;cursor:poin
 #preview.modern{border-top:9px solid var(--gold)}
 #preview.modern .cv-name{color:#a47725}
 #preview.elegant{border:1px solid var(--gold);font-family:Georgia,serif}
-#preview.elegant .cv-name{text-align:center;font-family:Georgia,serif}
-#preview.elegant .cv-job{text-align:center}
-#preview.elegant .contact{text-align:center}
+#preview.elegant .cv-name,#preview.elegant .cv-job,#preview.elegant .contact{text-align:center;font-family:Georgia,serif}
 .note{font-size:13px;color:#555;line-height:1.5}
 footer{text-align:center;padding:20px;color:#555;font-size:13px}
-
-/* ===== Système de paiement manuel ===== */
 .status{display:flex;align-items:center;gap:8px;padding:11px 13px;border-radius:8px;font-weight:bold;font-size:14px;margin:12px 0}
 .status.locked{background:#fdf3e1;color:#8a5d0a;border:1px solid #ecd199}
 .status.unlocked{background:#e6f4ea;color:#1e6b34;border:1px solid #a9d8b6}
@@ -53,469 +49,187 @@ footer{text-align:center;padding:20px;color:#555;font-size:13px}
 .unlock{background:var(--navy);color:white;width:100%;font-size:15px}
 .download{background:var(--navy);color:white;width:100%;font-size:16px}
 .download:disabled{background:#c9ced6;color:#777;cursor:not-allowed}
-.code-input{text-transform:uppercase;letter-spacing:2px;text-align:center;font-weight:bold}
-.admin-box{display:none;border:2px dashed #9b2222;border-radius:8px;padding:12px 14px;margin:18px 0;background:#fff8f8}
-.admin-box h3{color:#9b2222;margin-top:0}
-.admin-out{font-size:22px;font-weight:bold;letter-spacing:3px;color:var(--navy);text-align:center;margin:10px 0 0;word-break:break-all}
+.code-input{font-size:12px;word-break:break-all;min-height:70px}
 @media(max-width:750px){main{grid-template-columns:1fr}.panel{padding:14px}}
-@media print{body{background:white}header,.editor,.no-print,footer{display:none!important}main{display:block;margin:0;padding:0}.panel{box-shadow:none;padding:0}#preview{min-height:0}#preview:after{content:"APERÇU – NON FINAL"}}
-/* CV débloqué : le filigrane « aperçu » disparaît (écran + impression) */
+@media print{body{background:white}header,.editor,.no-print,footer{display:none!important}main{display:block;margin:0;padding:0}.panel{box-shadow:none;padding:0}#preview{min-height:0}#preview:after{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 #preview.paid:after{content:none!important;display:none!important}
 </style>
 </head>
 <body>
-<header>
-<h1>MAIGE SERVICES</h1>
-<p>Générateur de CV professionnel</p>
-</header>
-
+<header><h1>MAIGE SERVICES</h1><p>Générateur de CV professionnel</p></header>
 <main>
 <section class="panel editor">
 <h2>1. Informations du candidat</h2>
-
 <label>Modèle de CV</label>
-<select id="template" onchange="updatePreview()">
-<option value="classic">Classique</option>
-<option value="modern">Moderne</option>
-<option value="elegant">Élégant</option>
-</select>
-
+<select id="template" onchange="updatePreview()"><option value="classic">Classique</option><option value="modern">Moderne</option><option value="elegant">Élégant</option></select>
 <label>Nom et prénom</label>
 <input id="name" placeholder="Ex. : Jean Dupont" oninput="updatePreview()">
-
 <label>Poste recherché / Profession</label>
 <input id="job" placeholder="Ex. : Assistant administratif" oninput="updatePreview()">
-
 <label>Téléphone</label>
 <input id="phone" placeholder="Votre numéro" oninput="updatePreview()">
-
 <label>Adresse e-mail</label>
 <input id="email" type="email" placeholder="Votre adresse e-mail" oninput="updatePreview()">
-
 <label>Adresse / Ville</label>
 <input id="address" placeholder="Votre adresse" oninput="updatePreview()">
-
 <label>Date de naissance (facultatif)</label>
 <input id="birth" type="date" oninput="updatePreview()">
-
 <label>Profil professionnel</label>
 <textarea id="profile" placeholder="Présentez-vous en quelques lignes..." oninput="updatePreview()"></textarea>
-
 <h2>2. Formations</h2>
 <div id="educationList"></div>
 <button class="add" type="button" onclick="addEducation()">+ Ajouter une formation</button>
-
 <h2>3. Expériences professionnelles</h2>
 <div id="experienceList"></div>
 <button class="add" type="button" onclick="addExperience()">+ Ajouter une expérience</button>
-
 <h2>4. Compétences et langues</h2>
 <label>Compétences</label>
 <textarea id="skills" placeholder="Ex. : Informatique, communication..." oninput="updatePreview()"></textarea>
-
 <label>Langues</label>
 <textarea id="languages" placeholder="Ex. : Français, anglais..." oninput="updatePreview()"></textarea>
-
 <label>Centres d'intérêt</label>
 <textarea id="interests" placeholder="Vos loisirs et centres d'intérêt..." oninput="updatePreview()"></textarea>
-
 <h2>5. Commander le CV final</h2>
 <p class="note">La création et l'aperçu sont gratuits. Pour télécharger votre CV final en PDF, le tarif est de <strong>1 000 FCFA</strong>. Le téléchargement reste bloqué jusqu'à la validation de votre paiement par Maige Services.</p>
-
 <div id="statusBox" class="status locked">🔒 Téléchargement PDF verrouillé – paiement non validé</div>
-
-<div class="ref-box">
-<div>Votre référence de commande<br><strong id="refText">—</strong></div>
-<button type="button" onclick="changeRef()">Utiliser une autre référence</button>
-</div>
-
+<div class="ref-box"><div>Votre référence de commande<br><strong id="refText">—</strong></div><button type="button" onclick="changeRef()">Utiliser une autre référence</button></div>
 <label>Moyen de paiement</label>
-<select id="payment" onchange="updatePayInfo()">
-<option value="Airtel Money">Airtel Money</option>
-<option value="Moov Money">Moov Money</option>
-</select>
-
-<div class="pay-box">
-<strong>Comment débloquer votre CV ?</strong>
+<select id="payment" onchange="updatePayInfo()"><option value="Airtel Money">Airtel Money</option><option value="Moov Money">Moov Money</option></select>
+<div class="pay-box"><strong>Comment débloquer votre CV ?</strong>
 <ol>
 <li>Envoyez <strong>1 000 FCFA</strong> par <strong id="payMethodText">Airtel Money</strong> <span id="payNumberText"></span></li>
 <li>Indiquez votre référence <strong class="refInline">—</strong> si possible dans le motif du transfert.</li>
 <li>Cliquez sur « Envoyer ma preuve de paiement » et transmettez la capture d'écran ou le SMS de confirmation à Maige Services sur WhatsApp.</li>
-<li>Après vérification manuelle, Maige Services vous envoie un <strong>code de déblocage</strong>. Saisissez-le ci-dessous pour télécharger votre CV.</li>
-</ol>
-</div>
-
+<li>Après vérification, Maige Services vous envoie un <strong>code de déblocage</strong> (un long texte). Copiez-le, puis collez-le ci-dessous <strong>sans modifier le nom</strong> saisi dans le formulaire.</li>
+</ol></div>
 <button class="order" type="button" onclick="orderCV()">Commander mon CV – 1 000 FCFA</button>
 <button class="proof" type="button" onclick="sendProof()">📎 Envoyer ma preuve de paiement sur WhatsApp</button>
-
 <div id="unlockBox">
 <label>Code de déblocage reçu de Maige Services</label>
-<input id="unlockCode" class="code-input" placeholder="XXXX-XXXX" autocomplete="off" maxlength="12">
+<textarea id="unlockCode" class="code-input" placeholder="Collez ici le code reçu sur WhatsApp" autocomplete="off"></textarea>
 <button class="unlock" type="button" onclick="unlockCV()">🔓 Débloquer mon CV</button>
 </div>
-
 <button class="download" id="downloadBtn" type="button" onclick="downloadPDF()" disabled>⬇ Télécharger mon CV (PDF)</button>
 <p class="note" id="downloadNote">Le bouton de téléchargement s'activera après validation de votre paiement. Conservez votre référence de commande.</p>
-
 <p class="note">La commande et l'envoi de la preuve s'effectuent par WhatsApp. Aucun CV final n'est téléchargeable sans validation manuelle par Maige Services.</p>
-
-<!-- Espace administrateur : visible uniquement avec l'adresse se terminant par #admin -->
-<div class="admin-box no-print" id="adminBox">
-<h3>🔐 Espace administrateur Maige Services</h3>
-<p class="note">Après avoir vérifié le paiement reçu, saisissez la référence du client pour générer son code de déblocage, puis envoyez-le-lui sur WhatsApp.</p>
-<label>Code PIN administrateur</label>
-<input id="adminPin" type="password" placeholder="PIN administrateur" autocomplete="off">
-<label>Référence du client</label>
-<input id="adminRef" placeholder="Ex. : MS-AB12CD" autocomplete="off">
-<button class="unlock" type="button" onclick="generateCode()">Générer le code de déblocage</button>
-<div class="admin-out" id="adminOut"></div>
-</div>
 </section>
-
 <section class="panel">
 <h2>Votre aperçu de CV</h2>
 <div id="preview">
 <h1 class="cv-name" id="pName">Votre nom et prénom</h1>
 <div class="cv-job" id="pJob">Votre profession</div>
 <div class="contact" id="pContact"></div>
-
-<div class="cv-section">
-<h3>Profil professionnel</h3>
-<p id="pProfile">Votre présentation apparaîtra ici.</p>
-</div>
-
-<div class="cv-section">
-<h3>Formations</h3>
-<div id="pEducation"></div>
-</div>
-
-<div class="cv-section">
-<h3>Expériences professionnelles</h3>
-<div id="pExperience"></div>
-</div>
-
-<div class="cv-section">
-<h3>Compétences</h3>
-<p id="pSkills"></p>
-</div>
-
-<div class="cv-section">
-<h3>Langues</h3>
-<p id="pLanguages"></p>
-</div>
-
-<div class="cv-section">
-<h3>Centres d'intérêt</h3>
-<p id="pInterests"></p>
-</div>
+<div class="cv-section"><h3>Profil professionnel</h3><p id="pProfile">Votre présentation apparaîtra ici.</p></div>
+<div class="cv-section"><h3>Formations</h3><div id="pEducation"></div></div>
+<div class="cv-section"><h3>Expériences professionnelles</h3><div id="pExperience"></div></div>
+<div class="cv-section"><h3>Compétences</h3><p id="pSkills"></p></div>
+<div class="cv-section"><h3>Langues</h3><p id="pLanguages"></p></div>
+<div class="cv-section"><h3>Centres d'intérêt</h3><p id="pInterests"></p></div>
 </div>
 </section>
 </main>
-
 <footer>© Maige Services – Vos services, notre engagement !</footer>
-
 <script>
-/* =====================================================
-   CONFIGURATION MAIGE SERVICES  (à personnaliser)
-   ===================================================== */
 const CONFIG={
- WHATSAPP:"24165274677",          // Numéro WhatsApp de Maige Services
- AIRTEL_NUMBER:"074 57 95 38",                // Numéro de réception Airtel Money (ex. "074 00 00 00")
- MOOV_NUMBER:"065 27 46 77",                  // Numéro de réception Moov Money (ex. "060 00 00 00")
- SECRET:"Maige-cv-2026-k7x", // Clé secrète servant à générer les codes : à changer !
- ADMIN_PIN:"Anna1234"          // PIN de l'espace administrateur : à changer !
+ WHATSAPP:"24165274677",
+ AIRTEL_NUMBER:"074 57 95 38",
+ MOOV_NUMBER:"065 27 46 77",
+ PUBKEY:{"kty": "EC", "crv": "P-256", "x": "9SccMnLE70fQg5Y30mffdMCbkXUtbe2uTBkOHqjeWlc", "y": "cnqEAPm5rzguo3VrcSwULm95bHL2vCcrLOro6a4XtL0"}
 };
-
-let educationCount=0;
-let experienceCount=0;
-
-function addEducation(){
- educationCount++;
- const id=educationCount;
- const div=document.createElement("div");
- div.className="field-group";
- div.id="edu"+id;
- div.innerHTML=`
- <h3>Formation ${id}</h3>
- <label>Diplôme / Niveau</label>
- <input class="edu-diploma" placeholder="Ex. : Baccalauréat" oninput="updatePreview()">
- <label>Établissement</label>
- <input class="edu-school" placeholder="Nom de l'établissement" oninput="updatePreview()">
- <label>Année</label>
- <input class="edu-year" placeholder="Ex. : 2024" oninput="updatePreview()">
- <button type="button" class="remove" onclick="this.parentElement.remove();updatePreview()">Supprimer</button>`;
- document.getElementById("educationList").appendChild(div);
-}
-
-function addExperience(){
- experienceCount++;
- const id=experienceCount;
- const div=document.createElement("div");
- div.className="field-group";
- div.id="exp"+id;
- div.innerHTML=`
- <h3>Expérience ${id}</h3>
- <label>Poste occupé</label>
- <input class="exp-job" placeholder="Ex. : Secrétaire" oninput="updatePreview()">
- <label>Entreprise</label>
- <input class="exp-company" placeholder="Nom de l'entreprise" oninput="updatePreview()">
- <label>Période</label>
- <input class="exp-period" placeholder="Ex. : 2022 - 2024" oninput="updatePreview()">
- <label>Missions réalisées</label>
- <textarea class="exp-tasks" placeholder="Décrivez vos missions..." oninput="updatePreview()"></textarea>
- <button type="button" class="remove" onclick="this.parentElement.remove();updatePreview()">Supprimer</button>`;
- document.getElementById("experienceList").appendChild(div);
-}
-
-function value(id){
- return document.getElementById(id).value.trim();
-}
-
+let educationCount=0,experienceCount=0;
+function addEducation(){educationCount++;const d=document.createElement("div");d.className="field-group";d.innerHTML=`<h3>Formation ${educationCount}</h3><label>Diplôme / Niveau</label><input class="edu-diploma" placeholder="Ex. : Baccalauréat" oninput="updatePreview()"><label>Établissement</label><input class="edu-school" placeholder="Nom de l'établissement" oninput="updatePreview()"><label>Année</label><input class="edu-year" placeholder="Ex. : 2024" oninput="updatePreview()"><button type="button" class="remove" onclick="this.parentElement.remove();updatePreview()">Supprimer</button>`;document.getElementById("educationList").appendChild(d);}
+function addExperience(){experienceCount++;const d=document.createElement("div");d.className="field-group";d.innerHTML=`<h3>Expérience ${experienceCount}</h3><label>Poste occupé</label><input class="exp-job" placeholder="Ex. : Secrétaire" oninput="updatePreview()"><label>Entreprise</label><input class="exp-company" placeholder="Nom de l'entreprise" oninput="updatePreview()"><label>Période</label><input class="exp-period" placeholder="Ex. : 2022 - 2024" oninput="updatePreview()"><label>Missions réalisées</label><textarea class="exp-tasks" placeholder="Décrivez vos missions..." oninput="updatePreview()"></textarea><button type="button" class="remove" onclick="this.parentElement.remove();updatePreview()">Supprimer</button>`;document.getElementById("experienceList").appendChild(d);}
+function value(id){return document.getElementById(id).value.trim();}
+let lastKey="";
 function updatePreview(){
- const name=value("name");
- document.getElementById("pName").textContent=name||"Votre nom et prénom";
+ document.getElementById("pName").textContent=value("name")||"Votre nom et prénom";
  document.getElementById("pJob").textContent=value("job")||"Votre profession";
-
- const contacts=[
- value("phone"),
- value("email"),
- value("address"),
- value("birth") ? "Né(e) le : "+value("birth") : ""
- ].filter(Boolean);
- document.getElementById("pContact").textContent=contacts.join("  |  ");
-
+ document.getElementById("pContact").textContent=[value("phone"),value("email"),value("address"),value("birth")?"Né(e) le : "+value("birth"):""].filter(Boolean).join("  |  ");
  document.getElementById("pProfile").textContent=value("profile")||"Votre présentation apparaîtra ici.";
  document.getElementById("pSkills").textContent=value("skills");
  document.getElementById("pLanguages").textContent=value("languages");
  document.getElementById("pInterests").textContent=value("interests");
-
- const edu=[...document.querySelectorAll("#educationList .field-group")].map(div=>{
-  const diploma=div.querySelector(".edu-diploma").value.trim();
-  const school=div.querySelector(".edu-school").value.trim();
-  const year=div.querySelector(".edu-year").value.trim();
-  return [diploma,school,year].filter(Boolean).join(" – ");
- }).filter(Boolean);
- document.getElementById("pEducation").innerHTML="";
- edu.forEach(item=>{
-  const p=document.createElement("p");p.textContent=item;
-  document.getElementById("pEducation").appendChild(p);
- });
-
- const exp=[...document.querySelectorAll("#experienceList .field-group")].map(div=>{
-  const job=div.querySelector(".exp-job").value.trim();
-  const company=div.querySelector(".exp-company").value.trim();
-  const period=div.querySelector(".exp-period").value.trim();
-  const tasks=div.querySelector(".exp-tasks").value.trim();
-  return {job,company,period,tasks};
- }).filter(x=>x.job||x.company||x.period||x.tasks);
-
- document.getElementById("pExperience").innerHTML="";
- exp.forEach(item=>{
-  const p=document.createElement("p");
-  p.textContent=[item.job,item.company,item.period,item.tasks].filter(Boolean).join(" – ");
-  document.getElementById("pExperience").appendChild(p);
- });
-
- const preview=document.getElementById("preview");
- preview.className="";
- if(value("template")==="modern")preview.classList.add("modern");
- if(value("template")==="elegant")preview.classList.add("elegant");
- if(isUnlocked())preview.classList.add("paid");
+ const pe=document.getElementById("pEducation");pe.innerHTML="";
+ document.querySelectorAll("#educationList .field-group").forEach(div=>{const t=[".edu-diploma",".edu-school",".edu-year"].map(s=>div.querySelector(s).value.trim()).filter(Boolean).join(" – ");if(t){const p=document.createElement("p");p.textContent=t;pe.appendChild(p);}});
+ const px=document.getElementById("pExperience");px.innerHTML="";
+ document.querySelectorAll("#experienceList .field-group").forEach(div=>{const t=[".exp-job",".exp-company",".exp-period",".exp-tasks"].map(s=>div.querySelector(s).value.trim()).filter(Boolean).join(" – ");if(t){const p=document.createElement("p");p.textContent=t;px.appendChild(p);}});
+ const pv=document.getElementById("preview");pv.className="";
+ if(value("template")==="modern")pv.classList.add("modern");
+ if(value("template")==="elegant")pv.classList.add("elegant");
+ if(isUnlocked())pv.classList.add("paid");
+ const k=getRef()+"|"+normName();
+ if(k!==lastKey){lastKey=k;recheck();}
 }
-
 function orderCV(){
- if(!value("name")){
-  alert("Veuillez renseigner votre nom et prénom avant de commander.");
-  document.getElementById("name").focus();
-  return;
- }
- const message=
- "Bonjour Maige Services, je souhaite commander mon CV professionnel.%0A"+
- "Référence : "+encodeURIComponent(getRef())+"%0A"+
- "Nom : "+encodeURIComponent(value("name"))+"%0A"+
- "Profession : "+encodeURIComponent(value("job"))+"%0A"+
- "Téléphone : "+encodeURIComponent(value("phone"))+"%0A"+
- "Modèle : "+encodeURIComponent(document.getElementById("template").selectedOptions[0].text)+"%0A"+
- "Paiement choisi : "+encodeURIComponent(value("payment"))+"%0A"+
- "Prix : 1 000 FCFA.%0A"+
- "Merci de m'indiquer la procédure de paiement.";
- window.open("https://wa.me/"+CONFIG.WHATSAPP+"?text="+message,"_blank");
+ if(!value("name")){alert("Veuillez renseigner votre nom et prénom avant de commander.");document.getElementById("name").focus();return;}
+ const m="Bonjour Maige Services, je souhaite commander mon CV professionnel.%0ARéférence : "+encodeURIComponent(getRef())+"%0ANom : "+encodeURIComponent(value("name"))+"%0AProfession : "+encodeURIComponent(value("job"))+"%0ATéléphone : "+encodeURIComponent(value("phone"))+"%0AModèle : "+encodeURIComponent(document.getElementById("template").selectedOptions[0].text)+"%0APaiement choisi : "+encodeURIComponent(value("payment"))+"%0APrix : 1 000 FCFA.%0AMerci de m'indiquer la procédure de paiement.";
+ window.open("https://wa.me/"+CONFIG.WHATSAPP+"?text="+m,"_blank");
 }
-
-/* =====================================================
-   PAIEMENT MANUEL + DÉBLOCAGE DU TÉLÉCHARGEMENT PDF
-   ===================================================== */
-const LS_REF="maige_cv_ref";
-const LS_CODE="maige_cv_code";
-
+const LS_REF="maige_cv_ref",LS_CODE="maige_cv_code";
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
-
-let memRef=null; // secours si le stockage du navigateur est indisponible
-
-function newRef(){
- const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
- let s="";
- for(let i=0;i<6;i++)s+=chars[Math.floor(Math.random()*chars.length)];
- return "MS-"+s;
+let memRef=null,memCode=null,unlocked=false;
+function newRef(){const c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<6;i++)s+=c[Math.floor(Math.random()*c.length)];return "MS-"+s;}
+function getRef(){let r=lsGet(LS_REF)||memRef;if(!r){r=newRef();memRef=r;lsSet(LS_REF,r);}return r;}
+function normName(){return value("name").toLowerCase().replace(/\s+/g," ").trim();}
+function b64uToBytes(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
+let keyP=null;
+async function verifyCode(code){
+ try{
+  code=(code||"").replace(/\s+/g,"");
+  if(!code||!normName()||!window.crypto||!crypto.subtle)return false;
+  if(!keyP)keyP=crypto.subtle.importKey("jwk",CONFIG.PUBKEY,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+  return await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},await keyP,b64uToBytes(code),new TextEncoder().encode(getRef()+"|"+normName()));
+ }catch(e){return false;}
 }
-
-function getRef(){
- let r=lsGet(LS_REF)||memRef;
- if(!r){r=newRef();memRef=r;lsSet(LS_REF,r);}
- return r;
-}
-
-function cyrb53(str,seed=0){
- let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;
- for(let i=0,ch;i<str.length;i++){
-  ch=str.charCodeAt(i);
-  h1=Math.imul(h1^ch,2654435761);
-  h2=Math.imul(h2^ch,1597334677);
- }
- h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
- h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
- return 4294967296*(2097151&h2)+(h1>>>0);
-}
-
-function codeFor(ref){
- const s=cyrb53(ref.trim().toUpperCase()+"|"+CONFIG.SECRET).toString(36).toUpperCase().padStart(8,"0").slice(-8);
- return s.slice(0,4)+"-"+s.slice(4);
-}
-
-function normalizeCode(c){
- const s=(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
- return s.length===8 ? s.slice(0,4)+"-"+s.slice(4) : s;
-}
-
-function isUnlocked(){
- const saved=lsGet(LS_CODE)||memCode;
- return !!saved && saved===codeFor(getRef());
-}
-let memCode=null;
-
+async function recheck(){const s=lsGet(LS_CODE)||memCode;unlocked=s?await verifyCode(s):false;updateLockUI();}
+function isUnlocked(){return unlocked;}
 function updateLockUI(){
- const unlocked=isUnlocked();
- const status=document.getElementById("statusBox");
- const btn=document.getElementById("downloadBtn");
- const note=document.getElementById("downloadNote");
+ const u=isUnlocked(),st=document.getElementById("statusBox"),b=document.getElementById("downloadBtn"),n=document.getElementById("downloadNote");
  document.getElementById("refText").textContent=getRef();
  document.querySelectorAll(".refInline").forEach(e=>e.textContent=getRef());
- if(unlocked){
-  status.className="status unlocked";
-  status.textContent="✅ Paiement validé – téléchargement PDF débloqué";
-  btn.disabled=false;
-  note.textContent="Dans la fenêtre qui s'ouvre, choisissez « Enregistrer au format PDF » comme imprimante de destination.";
-  document.getElementById("unlockBox").style.display="none";
- }else{
-  status.className="status locked";
-  status.textContent="🔒 Téléchargement PDF verrouillé – paiement non validé";
-  btn.disabled=true;
-  note.textContent="Le bouton de téléchargement s'activera après validation de votre paiement. Conservez votre référence de commande.";
-  document.getElementById("unlockBox").style.display="block";
- }
- document.getElementById("preview").classList.toggle("paid",unlocked);
+ if(u){st.className="status unlocked";st.textContent="✅ Paiement validé – téléchargement PDF débloqué";b.disabled=false;n.textContent="Dans la fenêtre qui s'ouvre, choisissez « Enregistrer au format PDF » comme imprimante de destination.";document.getElementById("unlockBox").style.display="none";}
+ else{st.className="status locked";st.textContent="🔒 Téléchargement PDF verrouillé – paiement non validé";b.disabled=true;n.textContent="Le bouton de téléchargement s'activera après validation de votre paiement. Conservez votre référence de commande.";document.getElementById("unlockBox").style.display="block";}
+ document.getElementById("preview").classList.toggle("paid",u);
 }
-
 function updatePayInfo(){
- const method=value("payment");
- document.getElementById("payMethodText").textContent=method;
- const num=method==="Moov Money"?CONFIG.MOOV_NUMBER:CONFIG.AIRTEL_NUMBER;
- document.getElementById("payNumberText").innerHTML=num
-  ? "au numéro <strong></strong>."
-  : "(le numéro de paiement vous sera communiqué par Maige Services sur WhatsApp).";
+ const m=value("payment");document.getElementById("payMethodText").textContent=m;
+ const num=m==="Moov Money"?CONFIG.MOOV_NUMBER:CONFIG.AIRTEL_NUMBER;
+ document.getElementById("payNumberText").innerHTML=num?"au numéro <strong></strong>.":"(le numéro de paiement vous sera communiqué par Maige Services sur WhatsApp).";
  if(num)document.querySelector("#payNumberText strong").textContent=num;
 }
-
 function changeRef(){
  const r=prompt("Saisissez votre référence de commande existante (ex. : MS-AB12CD) :");
  if(!r)return;
- const clean=r.trim().toUpperCase();
- if(!/^MS-[A-Z0-9]{6}$/.test(clean)){
-  alert("Référence invalide. Elle doit ressembler à : MS-AB12CD");
-  return;
- }
- memRef=clean;
- lsSet(LS_REF,clean);
- try{localStorage.removeItem(LS_CODE);}catch(e){}
- memCode=null;
- updateLockUI();
+ const c=r.trim().toUpperCase();
+ if(!/^MS-[A-Z0-9]{6}$/.test(c)){alert("Référence invalide. Elle doit ressembler à : MS-AB12CD");return;}
+ memRef=c;lsSet(LS_REF,c);try{localStorage.removeItem(LS_CODE);}catch(e){}
+ memCode=null;lastKey="";recheck();
 }
-
 function sendProof(){
- if(!value("name")){
-  alert("Veuillez renseigner votre nom et prénom avant d'envoyer votre preuve de paiement.");
-  document.getElementById("name").focus();
-  return;
- }
- const msg=
- "Bonjour Maige Services, voici ma preuve de paiement pour mon CV professionnel.\n"+
- "Référence : "+getRef()+"\n"+
- "Nom : "+value("name")+"\n"+
- "Téléphone : "+value("phone")+"\n"+
- "Paiement effectué par : "+value("payment")+"\n"+
- "Montant : 1 000 FCFA\n"+
- "Je joins ci-dessous la capture d'écran / le SMS de confirmation. Merci de valider mon paiement et de m'envoyer mon code de déblocage.";
+ if(!value("name")){alert("Veuillez renseigner votre nom et prénom avant d'envoyer votre preuve de paiement.");document.getElementById("name").focus();return;}
+ const msg="Bonjour Maige Services, voici ma preuve de paiement pour mon CV professionnel.\nRéférence : "+getRef()+"\nNom : "+value("name")+"\nTéléphone : "+value("phone")+"\nPaiement effectué par : "+value("payment")+"\nMontant : 1 000 FCFA\nJe joins ci-dessous la capture d'écran / le SMS de confirmation. Merci de valider mon paiement et de m'envoyer mon code de déblocage.";
  window.open("https://wa.me/"+CONFIG.WHATSAPP+"?text="+encodeURIComponent(msg),"_blank");
 }
-
-function unlockCV(){
- const entered=normalizeCode(document.getElementById("unlockCode").value);
- if(!entered){alert("Veuillez saisir votre code de déblocage.");return;}
- if(entered===codeFor(getRef())){
-  memCode=entered;
-  lsSet(LS_CODE,entered);
-  document.getElementById("unlockCode").value="";
-  updateLockUI();
+async function unlockCV(){
+ const e=document.getElementById("unlockCode").value.replace(/\s+/g,"");
+ if(!e){alert("Veuillez coller votre code de déblocage.");return;}
+ if(!value("name")){alert("Saisissez d'abord votre nom et prénom, exactement comme dans votre commande.");return;}
+ if(await verifyCode(e)){
+  memCode=e;lsSet(LS_CODE,e);document.getElementById("unlockCode").value="";
+  await recheck();updatePreview();
   alert("Paiement validé. Votre téléchargement PDF est débloqué.");
- }else{
-  alert("Code incorrect. Vérifiez le code reçu de Maige Services pour la référence "+getRef()+".");
- }
+ }else{alert("Code incorrect. Vérifiez que le code est complet et que votre nom est écrit comme lors de la commande (référence "+getRef()+").");}
 }
-
 function downloadPDF(){
- if(!isUnlocked()){
-  alert("Téléchargement verrouillé : votre paiement n'a pas encore été validé par Maige Services.");
-  return;
- }
- if(!value("name")){
-  alert("Veuillez renseigner votre nom et prénom avant de télécharger votre CV.");
-  document.getElementById("name").focus();
-  return;
- }
+ if(!isUnlocked()){alert("Téléchargement verrouillé : votre paiement n'a pas encore été validé par Maige Services.");return;}
+ if(!value("name")){alert("Veuillez renseigner votre nom et prénom avant de télécharger votre CV.");document.getElementById("name").focus();return;}
  updatePreview();
- const oldTitle=document.title;
- document.title="CV - "+value("name");
- window.print();
- setTimeout(()=>{document.title=oldTitle;},1500);
+ const t=document.title;document.title="CV - "+value("name");window.print();
+ setTimeout(()=>{document.title=t;},1500);
 }
-
-/* ----- Espace administrateur (#admin) ----- */
-function showAdmin(){
- document.getElementById("adminBox").style.display=(location.hash==="#admin")?"block":"none";
-}
-
-function generateCode(){
- if(document.getElementById("adminPin").value!==CONFIG.ADMIN_PIN){
-  alert("PIN administrateur incorrect.");
-  return;
- }
- const ref=document.getElementById("adminRef").value.trim().toUpperCase();
- if(!/^MS-[A-Z0-9]{6}$/.test(ref)){
-  alert("Référence invalide. Format attendu : MS-AB12CD");
-  return;
- }
- document.getElementById("adminOut").textContent=codeFor(ref);
-}
-
-window.addEventListener("hashchange",showAdmin);
-
-addEducation();
-addExperience();
-updatePayInfo();
-updateLockUI();
-updatePreview();
-showAdmin();
+document.getElementById("preview").style.setProperty("--wm",'"'+"APERÇU MAIGE SERVICES   ".repeat(220)+'"');
+addEducation();addExperience();updatePayInfo();updateLockUI();updatePreview();
 </script>
 </body>
 </html>
