@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Générateur de lettre de motivation | Maige Services</title>
+<style>
+:root{--navy:#102746;--gold:#c69b42;--bg:#f3f5f8}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#222}
+header{background:var(--navy);color:white;padding:22px;text-align:center}
+header h1{margin:0;font-size:23px}
+header p{margin:8px 0 0;color:#e5c77f}
+main{max-width:1100px;margin:20px auto;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{background:white;padding:18px;border-radius:12px;box-shadow:0 2px 10px #00000010}
+h2{color:var(--navy);font-size:19px;border-bottom:2px solid var(--gold);padding-bottom:8px}
+label{display:block;font-weight:bold;font-size:13px;margin:12px 0 5px}
+input,textarea,select{width:100%;padding:11px;border:1px solid #ccc;border-radius:6px;font-size:15px;background:white}
+textarea{min-height:80px;resize:vertical}
+button{border:0;border-radius:6px;padding:11px 15px;font-weight:bold;cursor:pointer;margin-top:12px}
+.order{background:var(--gold);color:#17283e;width:100%;font-size:16px}
+#preview{background:white;padding:28px;min-height:600px;position:relative;overflow:hidden;font-size:14px;line-height:1.55;font-family:Georgia,serif}
+#preview:after{content:var(--wm,"APERÇU");position:absolute;top:-30%;left:-30%;width:160%;height:160%;overflow:hidden;text-align:center;font-size:30px;font-weight:bold;line-height:3;color:rgba(155,34,34,.17);transform:rotate(-28deg);pointer-events:none;z-index:2;font-family:Arial,sans-serif}
+#preview.paid:after{content:none!important;display:none!important}
+#preview p{margin:0 0 12px;white-space:pre-wrap}
+.row{display:flex;justify-content:space-between;gap:16px}
+.right{text-align:right}
+.note{font-size:13px;color:#555;line-height:1.5}
+footer{text-align:center;padding:20px;color:#555;font-size:13px}
+.status{padding:11px 13px;border-radius:8px;font-weight:bold;font-size:14px;margin:12px 0}
+.status.locked{background:#fdf3e1;color:#8a5d0a;border:1px solid #ecd199}
+.status.unlocked{background:#e6f4ea;color:#1e6b34;border:1px solid #a9d8b6}
+.pay-box{background:#f7f9fc;border:1px solid #dde3ec;border-radius:8px;padding:12px 14px;margin:12px 0}
+.pay-box ol{margin:8px 0 0;padding-left:20px;font-size:13px;line-height:1.7;color:#333}
+.ref-box{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--navy);color:white;border-radius:8px;padding:10px 14px;margin:12px 0;font-size:13px}
+.ref-box strong{color:#e5c77f;font-size:17px;letter-spacing:1px}
+.ref-box button{margin:0;padding:6px 10px;font-size:12px;background:#ffffff22;color:white}
+.proof{background:#25d366;color:#0b2b17;width:100%;font-size:15px}
+.unlock,.download{background:var(--navy);color:white;width:100%;font-size:15px}
+.download:disabled{background:#c9ced6;color:#777;cursor:not-allowed}
+.code-input{font-size:12px;word-break:break-all;min-height:70px}
+@media(max-width:750px){main{grid-template-columns:1fr}.panel{padding:14px}}
+@media print{body{background:white}header,.editor,footer{display:none!important}main{display:block;margin:0;padding:0}.panel{box-shadow:none;padding:0}#preview{min-height:0}#preview:after{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><h1>MAIGE SERVICES</h1><p>Générateur de lettre de motivation</p></header>
+<main>
+<section class="panel editor">
+<h2>1. Votre lettre</h2>
+<label>Type de lettre</label>
+<select id="model" onchange="updatePreview()"><option value="emploi">Candidature à un emploi</option><option value="stage">Demande de stage</option><option value="spontanee">Candidature spontanée</option></select>
+<label>Votre nom et prénom</label><input id="name" placeholder="Ex. : Aurélie Mboumba" oninput="updatePreview()">
+<label>Votre adresse / ville</label><input id="address" placeholder="Ex. : Libreville, Gabon" oninput="updatePreview()">
+<label>Téléphone</label><input id="phone" placeholder="Votre numéro" oninput="updatePreview()">
+<label>Adresse e-mail</label><input id="email" type="email" placeholder="Votre adresse e-mail" oninput="updatePreview()">
+<label>Destinataire (fonction)</label><input id="recipient" placeholder="Ex. : Le Directeur des Ressources Humaines" oninput="updatePreview()">
+<label>Entreprise ou établissement</label><input id="company" placeholder="Nom de l'entreprise" oninput="updatePreview()">
+<label>Ville de l'entreprise</label><input id="companyCity" placeholder="Ex. : Port-Gentil" oninput="updatePreview()">
+<label>Poste ou domaine visé</label><input id="job" placeholder="Ex. : assistante administrative" oninput="updatePreview()">
+<label>Formule d'appel</label>
+<select id="civ" onchange="updatePreview()"><option>Madame, Monsieur</option><option>Monsieur le Directeur</option><option>Madame la Directrice</option><option>Monsieur</option><option>Madame</option></select>
+<label>Votre ville (pour la date)</label><input id="place" placeholder="Ex. : Libreville" oninput="updatePreview()">
+<label>Date</label><input id="date" type="date" oninput="updatePreview()">
+<h2>2. Contenu</h2>
+<label>Votre profil (formation, diplôme)</label>
+<textarea id="p1" placeholder="Ex. : Titulaire d'une licence en gestion, je..." oninput="updatePreview()"></textarea>
+<label>Votre expérience et vos qualités</label>
+<textarea id="p2" placeholder="Ex. : Lors de mon stage, j'ai pris en charge l'accueil et le classement des dossiers..." oninput="updatePreview()"></textarea>
+<label>Pourquoi cette entreprise ou ce poste</label>
+<textarea id="p3" placeholder="Ex. : Votre société m'intéresse car..." oninput="updatePreview()"></textarea>
+<h2>3. Obtenir la lettre finale</h2>
+<p class="note">La création et l'aperçu sont gratuits. Pour télécharger votre lettre en PDF, le tarif est de <strong>500 FCFA</strong>. Le téléchargement reste bloqué jusqu'à la validation de votre paiement par Maige Services.</p>
+<div id="statusBox" class="status locked">🔒 Téléchargement PDF verrouillé – paiement non validé</div>
+<div class="ref-box"><div>Votre référence de commande<br><strong id="refText">—</strong></div><button type="button" onclick="changeRef()">Utiliser une autre référence</button></div>
+<label>Moyen de paiement</label>
+<select id="payment" onchange="updatePayInfo()"><option value="Airtel Money">Airtel Money</option><option value="Moov Money">Moov Money</option></select>
+<div class="pay-box"><strong>Comment débloquer votre lettre ?</strong>
+<ol>
+<li>Envoyez <strong>500 FCFA</strong> par <strong id="payMethodText">Airtel Money</strong> <span id="payNumberText"></span></li>
+<li>Indiquez votre référence <strong class="refInline">—</strong> si possible dans le motif du transfert.</li>
+<li>Touchez « Envoyer ma preuve de paiement » et transmettez la capture d'écran ou le SMS de confirmation sur WhatsApp.</li>
+<li>Après vérification, Maige Services vous envoie un <strong>code de déblocage</strong> (un long texte). Copiez-le et collez-le ci-dessous <strong>sans modifier votre nom</strong> dans le formulaire.</li>
+</ol></div>
+<button class="order" type="button" onclick="orderLM()">Commander ma lettre – 500 FCFA</button>
+<button class="proof" type="button" onclick="sendProof()">📎 Envoyer ma preuve de paiement sur WhatsApp</button>
+<div id="unlockBox">
+<label>Code de déblocage reçu de Maige Services</label>
+<textarea id="unlockCode" class="code-input" placeholder="Collez ici le code reçu sur WhatsApp" autocomplete="off"></textarea>
+<button class="unlock" type="button" onclick="unlockLM()">🔓 Débloquer ma lettre</button>
+</div>
+<button class="download" id="downloadBtn" type="button" onclick="downloadPDF()" disabled>⬇ Télécharger ma lettre (PDF)</button>
+<p class="note" id="downloadNote">Le bouton de téléchargement s'activera après validation de votre paiement. Conservez votre référence.</p>
+</section>
+<section class="panel">
+<h2>Aperçu de votre lettre</h2>
+<div id="preview">
+<div class="row"><div id="vSender"></div><div class="right" id="vRecipient"></div></div>
+<p class="right" id="vDate"></p>
+<p><strong id="vObject"></strong></p>
+<p id="vCiv"></p>
+<div id="vBody"></div>
+<p id="vClose"></p>
+<p id="vSign"></p>
+</div>
+</section>
+</main>
+<footer>© Maige Services – Vos services, notre engagement !</footer>
+<script>
+const CONFIG={WHATSAPP:"24165274677",AIRTEL_NUMBER:"074 57 95 38",MOOV_NUMBER:"065 27 46 77",PUBKEY:{"kty": "EC", "crv": "P-256", "x": "9SccMnLE70fQg5Y30mffdMCbkXUtbe2uTBkOHqjeWlc", "y": "cnqEAPm5rzguo3VrcSwULm95bHL2vCcrLOro6a4XtL0"}};
+function value(id){return document.getElementById(id).value.trim();}
+function frDate(){const v=value("date");const d=v?new Date(v+"T12:00:00"):new Date();return d.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});}
+let lastKey="";
+function updatePreview(){
+ const m=value("model"),job=value("job"),co=value("company"),civ=value("civ");
+ const lines=(arr)=>arr.filter(Boolean).join("\n");
+ document.getElementById("vSender").textContent=lines([value("name"),value("address"),value("phone"),value("email")])||"Vos coordonnées";
+ document.getElementById("vSender").style.whiteSpace="pre-line";
+ const r=document.getElementById("vRecipient");r.style.whiteSpace="pre-line";
+ r.textContent=lines([value("recipient"),co,value("companyCity")])||"Le destinataire";
+ document.getElementById("vDate").textContent=(value("place")?value("place")+", le ":"Le ")+frDate();
+ const obj={emploi:"Candidature"+(job?" au poste de "+job:""),stage:"Demande de stage"+(job?" en "+job:""),spontanee:"Candidature spontanée"+(job?" – "+job:"")}[m];
+ document.getElementById("vObject").textContent="Objet : "+obj;
+ document.getElementById("vCiv").textContent=civ+",";
+ const intro={emploi:"Je vous adresse ma candidature pour le poste de "+(job||"…")+(co?" au sein de "+co:"")+".",stage:"Je sollicite un stage"+(job?" en "+job:"")+(co?" au sein de "+co:"")+".",spontanee:"Je me permets de vous adresser ma candidature spontanée"+(job?" pour un poste de "+job:"")+(co?" au sein de "+co:"")+"."}[m];
+ const body=document.getElementById("vBody");body.innerHTML="";
+ [intro,value("p1"),value("p2"),value("p3")].filter(Boolean).forEach(t=>{const p=document.createElement("p");p.textContent=t;body.appendChild(p);});
+ document.getElementById("vClose").textContent="Dans l'attente de votre réponse, je reste disponible pour un entretien à votre convenance et vous prie d'agréer, "+civ+", l'expression de mes salutations distinguées.";
+ document.getElementById("vSign").textContent=value("name");
+ document.getElementById("preview").classList.toggle("paid",isUnlocked());
+ const k=getRef()+"|"+normName();
+ if(k!==lastKey){lastKey=k;recheck();}
+}
+const LS_REF="maige_lm_ref",LS_CODE="maige_lm_code";
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+let memRef=null,memCode=null,unlocked=false;
+function newRef(){const c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<6;i++)s+=c[Math.floor(Math.random()*c.length)];return "ML-"+s;}
+function getRef(){let r=lsGet(LS_REF)||memRef;if(!r){r=newRef();memRef=r;lsSet(LS_REF,r);}return r;}
+function normName(){return value("name").toLowerCase().replace(/\s+/g," ").trim();}
+function b64uToBytes(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
+let keyP=null;
+async function verifyCode(code){
+ try{
+  code=(code||"").replace(/\s+/g,"");
+  if(!code||!normName()||!window.crypto||!crypto.subtle)return false;
+  if(!keyP)keyP=crypto.subtle.importKey("jwk",CONFIG.PUBKEY,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+  return await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},await keyP,b64uToBytes(code),new TextEncoder().encode("LM|"+getRef()+"|"+normName()));
+ }catch(e){return false;}
+}
+async function recheck(){const s=lsGet(LS_CODE)||memCode;unlocked=s?await verifyCode(s):false;updateLockUI();}
+function isUnlocked(){return unlocked;}
+function updateLockUI(){
+ const u=isUnlocked(),st=document.getElementById("statusBox"),b=document.getElementById("downloadBtn"),n=document.getElementById("downloadNote");
+ document.getElementById("refText").textContent=getRef();
+ document.querySelectorAll(".refInline").forEach(e=>e.textContent=getRef());
+ if(u){st.className="status unlocked";st.textContent="✅ Paiement validé – téléchargement PDF débloqué";b.disabled=false;n.textContent="Dans la fenêtre qui s'ouvre, choisissez « Enregistrer au format PDF » comme imprimante de destination.";document.getElementById("unlockBox").style.display="none";}
+ else{st.className="status locked";st.textContent="🔒 Téléchargement PDF verrouillé – paiement non validé";b.disabled=true;n.textContent="Le bouton de téléchargement s'activera après validation de votre paiement. Conservez votre référence.";document.getElementById("unlockBox").style.display="block";}
+ document.getElementById("preview").classList.toggle("paid",u);
+}
+function updatePayInfo(){
+ const m=value("payment");document.getElementById("payMethodText").textContent=m;
+ const num=m==="Moov Money"?CONFIG.MOOV_NUMBER:CONFIG.AIRTEL_NUMBER;
+ document.getElementById("payNumberText").innerHTML="au numéro <strong></strong>.";
+ document.querySelector("#payNumberText strong").textContent=num;
+}
+function changeRef(){
+ const r=prompt("Saisissez votre référence de commande existante (ex. : ML-AB12CD) :");
+ if(!r)return;
+ const c=r.trim().toUpperCase();
+ if(!/^ML-[A-Z0-9]{6}$/.test(c)){alert("Référence invalide. Elle doit ressembler à : ML-AB12CD");return;}
+ memRef=c;lsSet(LS_REF,c);try{localStorage.removeItem(LS_CODE);}catch(e){}
+ memCode=null;lastKey="";recheck();
+}
+function wa(text){window.open("https://wa.me/"+CONFIG.WHATSAPP+"?text="+encodeURIComponent(text),"_blank");}
+function orderLM(){
+ if(!value("name")){alert("Veuillez renseigner votre nom et prénom avant de commander.");document.getElementById("name").focus();return;}
+ wa("Bonjour Maige Services, je souhaite commander ma lettre de motivation.\nRéférence : "+getRef()+"\nNom : "+value("name")+"\nType : "+document.getElementById("model").selectedOptions[0].text+"\nTéléphone : "+value("phone")+"\nPaiement choisi : "+value("payment")+"\nPrix : 500 FCFA.\nMerci de m'indiquer la procédure de paiement.");
+}
+function sendProof(){
+ if(!value("name")){alert("Veuillez renseigner votre nom et prénom avant d'envoyer votre preuve de paiement.");document.getElementById("name").focus();return;}
+ wa("Bonjour Maige Services, voici ma preuve de paiement pour ma lettre de motivation.\nRéférence : "+getRef()+"\nNom : "+value("name")+"\nTéléphone : "+value("phone")+"\nPaiement effectué par : "+value("payment")+"\nMontant : 500 FCFA\nJe joins ci-dessous la capture d'écran / le SMS de confirmation. Merci de valider mon paiement et de m'envoyer mon code de déblocage.");
+}
+async function unlockLM(){
+ const e=document.getElementById("unlockCode").value.replace(/\s+/g,"");
+ if(!e){alert("Veuillez coller votre code de déblocage.");return;}
+ if(!value("name")){alert("Saisissez d'abord votre nom et prénom, exactement comme dans votre commande.");return;}
+ if(await verifyCode(e)){
+  memCode=e;lsSet(LS_CODE,e);document.getElementById("unlockCode").value="";
+  await recheck();updatePreview();
+  alert("Paiement validé. Votre téléchargement PDF est débloqué.");
+ }else{alert("Code incorrect. Vérifiez que le code est complet et que votre nom est écrit comme lors de la commande (référence "+getRef()+").");}
+}
+function downloadPDF(){
+ if(!isUnlocked()){alert("Téléchargement verrouillé : votre paiement n'a pas encore été validé par Maige Services.");return;}
+ if(!value("name")){alert("Veuillez renseigner votre nom et prénom avant de télécharger votre lettre.");document.getElementById("name").focus();return;}
+ updatePreview();
+ const t=document.title;document.title="Lettre de motivation - "+value("name");window.print();
+ setTimeout(()=>{document.title=t;},1500);
+}
+document.getElementById("preview").style.setProperty("--wm",'"'+"APERÇU MAIGE SERVICES   ".repeat(220)+'"');
+document.getElementById("date").value=new Date().toISOString().slice(0,10);
+updatePayInfo();updateLockUI();updatePreview();
+</script>
+</body>
+</html>
