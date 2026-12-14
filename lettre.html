@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Générateur de lettre de motivation | Maige Services</title>
+<title>Générateur de lettres | Maige Services</title>
 <style>
 :root{--navy:#102746;--gold:#c69b42;--bg:#f3f5f8}
 *{box-sizing:border-box}
@@ -44,35 +44,36 @@ footer{text-align:center;padding:20px;color:#555;font-size:13px}
 </style>
 </head>
 <body>
-<header><h1>MAIGE SERVICES</h1><p>Générateur de lettre de motivation</p></header>
+<header><h1>MAIGE SERVICES</h1><p>Générateur de lettres</p></header>
 <main>
 <section class="panel editor">
-<h2>1. Votre lettre</h2>
-<label>Type de lettre</label>
-<select id="model" onchange="updatePreview()"><option value="emploi">Candidature à un emploi</option><option value="stage">Demande de stage</option><option value="spontanee">Candidature spontanée</option></select>
+<h2>1. Type de lettre</h2>
+<label>Quelle lettre voulez-vous écrire ?</label>
+<select id="model" onchange="typeChanged()"></select>
+<div id="dyn"></div>
+<h2>2. Vos coordonnées</h2>
 <label>Votre nom et prénom</label><input id="name" placeholder="Ex. : Aurélie Mboumba" oninput="updatePreview()">
 <label>Votre adresse / ville</label><input id="address" placeholder="Ex. : Libreville, Gabon" oninput="updatePreview()">
 <label>Téléphone</label><input id="phone" placeholder="Votre numéro" oninput="updatePreview()">
-<label>Adresse e-mail</label><input id="email" type="email" placeholder="Votre adresse e-mail" oninput="updatePreview()">
-<label>Destinataire (fonction)</label><input id="recipient" placeholder="Ex. : Le Directeur des Ressources Humaines" oninput="updatePreview()">
-<label>Entreprise ou établissement</label><input id="company" placeholder="Nom de l'entreprise" oninput="updatePreview()">
-<label>Ville de l'entreprise</label><input id="companyCity" placeholder="Ex. : Port-Gentil" oninput="updatePreview()">
-<label>Poste ou domaine visé</label><input id="job" placeholder="Ex. : assistante administrative" oninput="updatePreview()">
-<label>Formule d'appel</label>
-<select id="civ" onchange="updatePreview()"><option>Madame, Monsieur</option><option>Monsieur le Directeur</option><option>Madame la Directrice</option><option>Monsieur</option><option>Madame</option></select>
+<label>Adresse e-mail (facultatif)</label><input id="email" type="email" placeholder="Votre adresse e-mail" oninput="updatePreview()">
 <label>Votre ville (pour la date)</label><input id="place" placeholder="Ex. : Libreville" oninput="updatePreview()">
 <label>Date</label><input id="date" type="date" oninput="updatePreview()">
-<h2>2. Contenu</h2>
-<label>Votre profil (formation, diplôme)</label>
-<textarea id="p1" placeholder="Ex. : Titulaire d'une licence en gestion, je..." oninput="updatePreview()"></textarea>
-<label>Votre expérience et vos qualités</label>
-<textarea id="p2" placeholder="Ex. : Lors de mon stage, j'ai pris en charge l'accueil et le classement des dossiers..." oninput="updatePreview()"></textarea>
-<label>Pourquoi cette entreprise ou ce poste</label>
-<textarea id="p3" placeholder="Ex. : Votre société m'intéresse car..." oninput="updatePreview()"></textarea>
-<h2>3. Obtenir la lettre finale</h2>
-<p class="note">La création et l'aperçu sont gratuits. Pour télécharger votre lettre en PDF, le tarif est de <strong>500 FCFA</strong>. Le téléchargement reste bloqué jusqu'à la validation de votre paiement par Maige Services.</p>
+<h2>3. Destinataire</h2>
+<label>Fonction ou service</label><input id="recipient" placeholder="Ex. : Le Directeur des Ressources Humaines" oninput="updatePreview()">
+<label>Entreprise, école ou organisme</label><input id="company" placeholder="Nom de la structure" oninput="updatePreview()">
+<label>Ville du destinataire</label><input id="companyCity" placeholder="Ex. : Port-Gentil" oninput="updatePreview()">
+<label>Formule d'appel</label>
+<select id="civ" onchange="updatePreview()"><option>Madame, Monsieur</option><option>Monsieur le Directeur</option><option>Madame la Directrice</option><option>Monsieur</option><option>Madame</option></select>
+<h2>4. Précisions</h2>
+<div id="w1"><label id="lp1"></label><textarea id="p1" oninput="updatePreview()"></textarea></div>
+<div id="w2"><label id="lp2"></label><textarea id="p2" oninput="updatePreview()"></textarea></div>
+<div id="w3"><label id="lp3"></label><textarea id="p3" oninput="updatePreview()"></textarea></div>
+<label>Pièces jointes (facultatif)</label><input id="pj" placeholder="Ex. : CV, copie de la carte d'identité" oninput="updatePreview()">
+<h2>5. Obtenir la lettre finale</h2>
+<p class="note">La création et l'aperçu sont gratuits. Pour télécharger votre lettre en PDF, le tarif est de <strong>500 FCFA par lettre</strong>. <strong>Relisez-la bien avant de payer</strong> : le code reçu débloque cette lettre précise, et toute modification demandera un nouveau code. Le téléchargement reste bloqué jusqu'à la validation de votre paiement par Maige Services.</p>
 <div id="statusBox" class="status locked">🔒 Téléchargement PDF verrouillé – paiement non validé</div>
 <div class="ref-box"><div>Votre référence de commande<br><strong id="refText">—</strong></div><button type="button" onclick="changeRef()">Utiliser une autre référence</button></div>
+<div class="ref-box"><div>Empreinte de votre lettre<br><strong id="empText">—</strong></div></div>
 <label>Moyen de paiement</label>
 <select id="payment" onchange="updatePayInfo()"><option value="Airtel Money">Airtel Money</option><option value="Moov Money">Moov Money</option></select>
 <div class="pay-box"><strong>Comment débloquer votre lettre ?</strong>
@@ -80,7 +81,7 @@ footer{text-align:center;padding:20px;color:#555;font-size:13px}
 <li>Envoyez <strong>500 FCFA</strong> par <strong id="payMethodText">Airtel Money</strong> <span id="payNumberText"></span></li>
 <li>Indiquez votre référence <strong class="refInline">—</strong> si possible dans le motif du transfert.</li>
 <li>Touchez « Envoyer ma preuve de paiement » et transmettez la capture d'écran ou le SMS de confirmation sur WhatsApp.</li>
-<li>Après vérification, Maige Services vous envoie un <strong>code de déblocage</strong> (un long texte). Copiez-le et collez-le ci-dessous <strong>sans modifier votre nom</strong> dans le formulaire.</li>
+<li>Après vérification, Maige Services vous envoie un <strong>code de déblocage</strong> (un long texte). Copiez-le et collez-le ci-dessous <strong>sans modifier votre lettre ni votre nom</strong>.</li>
 </ol></div>
 <button class="order" type="button" onclick="orderLM()">Commander ma lettre – 500 FCFA</button>
 <button class="proof" type="button" onclick="sendProof()">📎 Envoyer ma preuve de paiement sur WhatsApp</button>
@@ -102,35 +103,83 @@ footer{text-align:center;padding:20px;color:#555;font-size:13px}
 <div id="vBody"></div>
 <p id="vClose"></p>
 <p id="vSign"></p>
+<p id="vPJ"></p>
 </div>
 </section>
 </main>
 <footer>© Maige Services – Vos services, notre engagement !</footer>
 <script>
 const CONFIG={WHATSAPP:"24165274677",AIRTEL_NUMBER:"074 57 95 38",MOOV_NUMBER:"065 27 46 77",PUBKEY:{"kty": "EC", "crv": "P-256", "x": "9SccMnLE70fQg5Y30mffdMCbkXUtbe2uTBkOHqjeWlc", "y": "cnqEAPm5rzguo3VrcSwULm95bHL2vCcrLOro6a4XtL0"}};
-function value(id){return document.getElementById(id).value.trim();}
-function frDate(){const v=value("date");const d=v?new Date(v+"T12:00:00"):new Date();return d.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});}
-let lastKey="";
-function updatePreview(){
- const m=value("model"),job=value("job"),co=value("company"),civ=value("civ");
- const lines=(arr)=>arr.filter(Boolean).join("\n");
- document.getElementById("vSender").textContent=lines([value("name"),value("address"),value("phone"),value("email")])||"Vos coordonnées";
- document.getElementById("vSender").style.whiteSpace="pre-line";
- const r=document.getElementById("vRecipient");r.style.whiteSpace="pre-line";
- r.textContent=lines([value("recipient"),co,value("companyCity")])||"Le destinataire";
- document.getElementById("vDate").textContent=(value("place")?value("place")+", le ":"Le ")+frDate();
- const obj={emploi:"Candidature"+(job?" au poste de "+job:""),stage:"Demande de stage"+(job?" en "+job:""),spontanee:"Candidature spontanée"+(job?" – "+job:"")}[m];
- document.getElementById("vObject").textContent="Objet : "+obj;
- document.getElementById("vCiv").textContent=civ+",";
- const intro={emploi:"Je vous adresse ma candidature pour le poste de "+(job||"…")+(co?" au sein de "+co:"")+".",stage:"Je sollicite un stage"+(job?" en "+job:"")+(co?" au sein de "+co:"")+".",spontanee:"Je me permets de vous adresser ma candidature spontanée"+(job?" pour un poste de "+job:"")+(co?" au sein de "+co:"")+"."}[m];
- const body=document.getElementById("vBody");body.innerHTML="";
- [intro,value("p1"),value("p2"),value("p3")].filter(Boolean).forEach(t=>{const p=document.createElement("p");p.textContent=t;body.appendChild(p);});
- document.getElementById("vClose").textContent="Dans l'attente de votre réponse, je reste disponible pour un entretien à votre convenance et vous prie d'agréer, "+civ+", l'expression de mes salutations distinguées.";
- document.getElementById("vSign").textContent=value("name");
- document.getElementById("preview").classList.toggle("paid",isUnlocked());
- const k=getRef()+"|"+normName();
- if(k!==lastKey){lastKey=k;recheck();}
+//<T
+const E1="Dans l'attente de votre réponse, je reste disponible pour un entretien à votre convenance et vous prie d'agréer, ";
+const JH=["Votre profil (formation, diplôme)","Votre expérience et vos qualités","Pourquoi cette structure ou ce poste"];
+const TYPES={
+emploi:{n:"Candidature à un emploi",F:[["Poste visé","ex. : assistante administrative"]],O:"Candidature[ au poste de {0}]",P:"Je vous adresse ma candidature pour le poste de {0}[ au sein de {o}].",H:JH,E:1},
+stage:{n:"Demande de stage",F:[["Domaine du stage","ex. : informatique de gestion"],["Durée","ex. : 2 mois"],["Date de début souhaitée","ex. : 1er février 2027"]],O:"Demande de stage[ en {0}]",P:"Je sollicite un stage[ en {0}][ au sein de {o}][, pour une durée de {1}][, à partir du {2}].",H:["Votre formation actuelle","Vos compétences et qualités","Pourquoi ce stage dans cette structure"],E:1},
+spontanee:{n:"Candidature spontanée",F:[["Domaine ou poste visé","ex. : secrétariat"]],O:"Candidature spontanée[ – {0}]",P:"Je me permets de vous adresser ma candidature spontanée[ pour un poste de {0}][ au sein de {o}].",H:JH,E:1},
+formation:{n:"Candidature à une formation",F:[["Formation visée","ex. : BTS Gestion"]],O:"Candidature[ à la formation {0}]",P:"Je vous adresse ma candidature pour la formation {0}[ au sein de {o}].",H:["Votre parcours scolaire","Vos points forts","Votre projet professionnel"],E:1},
+demission:{n:"Démission",F:[["Poste occupé","ex. : comptable"],["Date de départ souhaitée","ex. : 31 janvier 2027"]],O:"Démission[ du poste de {0}]",P:"Par la présente, je vous informe de ma décision de démissionner de mon poste de {0}[ au sein de {o}].|[Mon départ prendra effet le {1}. ]Je respecterai le préavis prévu par mon contrat de travail."},
+conge:{n:"Demande de congé ou d'absence",F:[["Type de congé ou d'absence","ex. : congé annuel"],["Du","ex. : 5 janvier 2027"],["Au","ex. : 19 janvier 2027"]],O:"Demande de congé[ : {0}]",P:"J'ai l'honneur de solliciter l'autorisation de m'absenter[ ({0})][ du {1}][ au {2}].|Je reste disponible pour toute précision utile."},
+attestation:{n:"Demande d'attestation ou de document",F:[["Document demandé","ex. : attestation de travail"],["Raison de la demande","ex. : dossier de visa"]],O:"Demande de document[ : {0}]",P:"Je vous prie de bien vouloir me délivrer {0}[, nécessaire pour {1}]."},
+duplicata:{n:"Demande de duplicata",F:[["Document concerné","ex. : relevé de notes"],["Raison","ex. : perte"]],O:"Demande de duplicata[ : {0}]",P:"Je vous prie de bien vouloir me délivrer un duplicata de {0}[ (raison : {1})]."},
+rectification:{n:"Demande de rectification",F:[["Information erronée","ex. : l'orthographe de mon nom"],["Information correcte","ex. : Mboumba"]],O:"Demande de rectification",P:"Je vous demande de rectifier {0}[ : l'information correcte est {1}]."},
+reclamation:{n:"Réclamation",F:[["Objet de la réclamation","ex. : une facture erronée"],["Date des faits","ex. : 3 décembre 2026"],["Solution demandée","ex. : rectifier la facture"]],O:"Réclamation[ : {0}]",P:"Je me permets de vous adresser une réclamation concernant {0}[ (le {1})].|[Je vous demande de {2}.]|Je vous remercie de bien vouloir traiter ma demande dans les meilleurs délais."},
+remboursement:{n:"Demande de remboursement",F:[["Achat ou somme concernée","ex. : mon achat du 3 décembre"],["Montant (FCFA)","ex. : 25 000"],["Motif","ex. : produit défectueux"]],O:"Demande de remboursement",P:"Je vous demande le remboursement de {0}[, d'un montant de {1} FCFA][, en raison de {2}]."},
+resiliation:{n:"Résiliation d'abonnement ou de contrat",F:[["Service ou contrat","ex. : abonnement internet"],["Numéro de client ou de contrat","ex. : 123456"],["Date d'effet souhaitée","ex. : 31 janvier 2027"]],O:"Résiliation[ : {0}]",P:"Je vous informe de ma décision de résilier {0}[ (référence : {1})][, à compter du {2}].|Je vous prie de me confirmer cette résiliation par écrit."},
+inscription:{n:"Demande d'inscription",F:[["Classe ou formation demandée","ex. : 4e"],["Année scolaire","ex. : 2026-2027"]],O:"Demande d'inscription[ en {0}]",P:"Je sollicite une inscription en {0}[ pour l'année scolaire {1}][ au sein de {o}]."},
+absence:{n:"Justification d'absence scolaire",F:[["Nom de l'élève et classe","ex. : Paul Obame, 5e B"],["Date(s) d'absence","ex. : les 8 et 9 décembre"],["Motif","ex. : maladie"]],O:"Justification d'absence",P:"Je vous prie de bien vouloir excuser l'absence de {0}[, {1}][, pour cause de {2}]."},
+aide:{n:"Demande d'aide ou de bourse",F:[["Aide demandée","ex. : une bourse d'études"],["Motif principal","ex. : difficultés financières"]],O:"Demande d'aide[ : {0}]",P:"J'ai l'honneur de solliciter {0}[ en raison de {1}]."},
+mutation:{n:"Demande de mutation",F:[["Poste actuel","ex. : agent administratif"],["Affectation souhaitée","ex. : agence de Port-Gentil"],["Motif","ex. : rapprochement familial"]],O:"Demande de mutation",P:"J'ai l'honneur de solliciter ma mutation[ vers {1}][ (poste actuel : {0})].|[Ma demande est motivée par {2}.]"},
+avance:{n:"Demande d'avance sur salaire",F:[["Montant demandé (FCFA)","ex. : 50 000"],["Modalités de remboursement","ex. : en 3 mensualités"],["Motif","ex. : frais de santé"]],O:"Demande d'avance sur salaire",P:"Je sollicite une avance sur salaire de {0} FCFA[, remboursable {1}].|[Cette demande est motivée par {2}.]"},
+delai:{n:"Demande de délai de paiement",F:[["Somme due (FCFA)","ex. : 100 000"],["Échéance proposée","ex. : fin février 2027"],["Motif","ex. : difficultés temporaires"]],O:"Demande de délai de paiement",P:"Je vous écris au sujet de la somme de {0} FCFA que je vous dois.|[Je vous demande un délai de paiement jusqu'à {1}.]|[Cette demande est motivée par {2}.]"},
+bail:{n:"Congé d'un logement",F:[["Adresse du logement","ex. : quartier Louis, Libreville"],["Date de départ","ex. : 28 février 2027"]],O:"Congé du logement",P:"Je vous informe de ma décision de quitter le logement situé {0}[ le {1}].|Je vous prie de me communiquer les modalités de l'état des lieux de sortie."},
+rdv:{n:"Demande de rendez-vous",F:[["Objet du rendez-vous","ex. : discuter de mon dossier"],["Vos disponibilités","ex. : le matin, du lundi au mercredi"]],O:"Demande de rendez-vous",P:"Je souhaiterais obtenir un rendez-vous afin de {0}.|[Je suis disponible {1}.]"},
+renseignements:{n:"Demande de renseignements",F:[["Renseignement demandé","ex. : les conditions d'inscription"]],O:"Demande de renseignements",P:"Je me permets de vous contacter afin d'obtenir des informations concernant {0}."},
+remerciement:{n:"Lettre de remerciement",F:[["Motif du remerciement","ex. : votre accueil et votre soutien"]],O:"Remerciements",P:"Je tiens à vous remercier sincèrement pour {0}.",E:2}
+};
+function fill(t,f,o){
+ const v=k=>k==="o"?o:f[k];
+ t=t.replace(/\[([^\]]*)\]/g,(m,s)=>[...s.matchAll(/\{(\w)\}/g)].every(x=>v(x[1]))?s:"");
+ return t.replace(/\{(\w)\}/g,(m,k)=>v(k)||"…");
 }
+//T>
+function value(id){return document.getElementById(id).value.trim();}
+const IDS=["model","name","address","phone","email","place","date","recipient","company","companyCity","civ","p1","p2","p3","pj","f0","f1","f2"];
+function buildFields(){
+ const T=TYPES[value("model")],d=document.getElementById("dyn");d.innerHTML="";
+ T.F.forEach((x,i)=>{const l=document.createElement("label");l.textContent=x[0];const e=document.createElement("input");e.id="f"+i;e.placeholder=x[1];e.oninput=updatePreview;d.appendChild(l);d.appendChild(e);});
+ const H=T.H||["Précisions utiles (facultatif)","Autres précisions (facultatif)",""];
+ [1,2,3].forEach(i=>{const h=H[i-1]||"";document.getElementById("w"+i).style.display=h?"block":"none";document.getElementById("lp"+i).textContent=h;document.getElementById("p"+i).value="";});
+}
+function typeChanged(){buildFields();updatePreview();}
+function saveForm(){const s={};IDS.forEach(i=>{const e=document.getElementById(i);if(e)s[i]=e.value;});lsSet("maige_lm_form",JSON.stringify(s));}
+function restore(){
+ try{const s=JSON.parse(lsGet("maige_lm_form")||"null");if(!s)return;
+  if(s.model&&TYPES[s.model])document.getElementById("model").value=s.model;
+  buildFields();IDS.forEach(i=>{const e=document.getElementById(i);if(e&&s[i]!=null)e.value=s[i];});
+ }catch(e){}
+}
+let emp="",seq=0;
+async function digest(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].slice(0,4).map(x=>x.toString(16).padStart(2,"0")).join("").toUpperCase();}
+async function updatePreview(){
+ const T=TYPES[value("model")],f=[0,1,2].map(i=>{const e=document.getElementById("f"+i);return e?e.value.trim():"";}),o=value("company"),civ=value("civ");
+ const L=a=>a.filter(Boolean).join("\n"),set=(id,t)=>{const e=document.getElementById(id);e.style.whiteSpace="pre-line";e.textContent=t;};
+ const sender=L([value("name"),value("address"),value("phone"),value("email")]),rec=L([value("recipient"),o,value("companyCity")]);
+ const dl=(value("place")?value("place")+", le ":"Le ")+frDate(),obj="Objet : "+fill(T.O,f,o),close=(T.E===2?"Je vous prie d'agréer, ":T.E?E1:"Dans l'attente de votre réponse favorable, je vous prie d'agréer, ")+civ+", l'expression de mes salutations distinguées.";
+ const paras=T.P.split("|").map(x=>fill(x,f,o).trim()).filter(Boolean).concat([value("p1"),value("p2"),value("p3")].filter(Boolean));
+ const pj=value("pj")?"Pièces jointes : "+value("pj"):"";
+ set("vSender",sender||"Vos coordonnées");set("vRecipient",rec||"Le destinataire");
+ document.getElementById("vDate").textContent=dl;document.getElementById("vObject").textContent=obj;
+ document.getElementById("vCiv").textContent=civ+",";
+ const body=document.getElementById("vBody");body.innerHTML="";
+ paras.forEach(t=>{const p=document.createElement("p");p.textContent=t;body.appendChild(p);});
+ document.getElementById("vClose").textContent=close;document.getElementById("vSign").textContent=value("name");document.getElementById("vPJ").textContent=pj;
+ saveForm();
+ const my=++seq,h=await digest([value("model"),sender,rec,dl,obj,civ,paras.join("\n"),close,value("name"),pj].join("\n"));
+ if(my!==seq)return;
+ emp=h;document.getElementById("empText").textContent=emp;await recheck();
+}
+function frDate(){const v=value("date");const d=v?new Date(v+"T12:00:00"):new Date();return d.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});}
 const LS_REF="maige_lm_ref",LS_CODE="maige_lm_code";
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
@@ -143,9 +192,9 @@ let keyP=null;
 async function verifyCode(code){
  try{
   code=(code||"").replace(/\s+/g,"");
-  if(!code||!normName()||!window.crypto||!crypto.subtle)return false;
+  if(!code||!normName()||!emp||!window.crypto||!crypto.subtle)return false;
   if(!keyP)keyP=crypto.subtle.importKey("jwk",CONFIG.PUBKEY,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
-  return await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},await keyP,b64uToBytes(code),new TextEncoder().encode("LM|"+getRef()+"|"+normName()));
+  return await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},await keyP,b64uToBytes(code),new TextEncoder().encode("LM2|"+getRef()+"|"+normName()+"|"+emp));
  }catch(e){return false;}
 }
 async function recheck(){const s=lsGet(LS_CODE)||memCode;unlocked=s?await verifyCode(s):false;updateLockUI();}
@@ -170,16 +219,16 @@ function changeRef(){
  const c=r.trim().toUpperCase();
  if(!/^ML-[A-Z0-9]{6}$/.test(c)){alert("Référence invalide. Elle doit ressembler à : ML-AB12CD");return;}
  memRef=c;lsSet(LS_REF,c);try{localStorage.removeItem(LS_CODE);}catch(e){}
- memCode=null;lastKey="";recheck();
+ memCode=null;recheck();
 }
 function wa(text){window.open("https://wa.me/"+CONFIG.WHATSAPP+"?text="+encodeURIComponent(text),"_blank");}
 function orderLM(){
  if(!value("name")){alert("Veuillez renseigner votre nom et prénom avant de commander.");document.getElementById("name").focus();return;}
- wa("Bonjour Maige Services, je souhaite commander ma lettre de motivation.\nRéférence : "+getRef()+"\nNom : "+value("name")+"\nType : "+document.getElementById("model").selectedOptions[0].text+"\nTéléphone : "+value("phone")+"\nPaiement choisi : "+value("payment")+"\nPrix : 500 FCFA.\nMerci de m'indiquer la procédure de paiement.");
+ wa("Bonjour Maige Services, je souhaite commander ma lettre.\nRéférence : "+getRef()+"\nNom : "+value("name")+"\nType : "+document.getElementById("model").selectedOptions[0].text+"\nEmpreinte de la lettre : "+emp+"\nTéléphone : "+value("phone")+"\nPaiement choisi : "+value("payment")+"\nPrix : 500 FCFA.\nMerci de m'indiquer la procédure de paiement.");
 }
 function sendProof(){
  if(!value("name")){alert("Veuillez renseigner votre nom et prénom avant d'envoyer votre preuve de paiement.");document.getElementById("name").focus();return;}
- wa("Bonjour Maige Services, voici ma preuve de paiement pour ma lettre de motivation.\nRéférence : "+getRef()+"\nNom : "+value("name")+"\nTéléphone : "+value("phone")+"\nPaiement effectué par : "+value("payment")+"\nMontant : 500 FCFA\nJe joins ci-dessous la capture d'écran / le SMS de confirmation. Merci de valider mon paiement et de m'envoyer mon code de déblocage.");
+ wa("Bonjour Maige Services, voici ma preuve de paiement pour ma lettre ("+document.getElementById("model").selectedOptions[0].text+").\nRéférence : "+getRef()+"\nNom : "+value("name")+"\nTéléphone : "+value("phone")+"\nPaiement effectué par : "+value("payment")+"\nMontant : 500 FCFA\nJe joins ci-dessous la capture d'écran / le SMS de confirmation. Merci de valider mon paiement et de m'envoyer mon code de déblocage.");
 }
 async function unlockLM(){
  const e=document.getElementById("unlockCode").value.replace(/\s+/g,"");
@@ -195,11 +244,12 @@ function downloadPDF(){
  if(!isUnlocked()){alert("Téléchargement verrouillé : votre paiement n'a pas encore été validé par Maige Services.");return;}
  if(!value("name")){alert("Veuillez renseigner votre nom et prénom avant de télécharger votre lettre.");document.getElementById("name").focus();return;}
  updatePreview();
- const t=document.title;document.title="Lettre de motivation - "+value("name");window.print();
+ const t=document.title;document.title="Lettre - "+value("name");window.print();
  setTimeout(()=>{document.title=t;},1500);
 }
 document.getElementById("preview").style.setProperty("--wm",'"'+"APERÇU MAIGE SERVICES   ".repeat(220)+'"');
-document.getElementById("date").value=new Date().toISOString().slice(0,10);
+const sel=document.getElementById("model");Object.keys(TYPES).forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=TYPES[k].n;sel.appendChild(o);});
+buildFields();document.getElementById("date").value=new Date().toISOString().slice(0,10);restore();
 updatePayInfo();updateLockUI();updatePreview();
 </script>
 </body>
