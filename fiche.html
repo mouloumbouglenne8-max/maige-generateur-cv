@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Générateur de fiches pédagogiques | Maige Services</title>
+<style>
+:root{--navy:#102746;--gold:#c69b42;--bg:#f3f5f8}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#222}
+header{background:var(--navy);color:white;padding:22px;text-align:center}
+header h1{margin:0;font-size:23px}
+header p{margin:8px 0 0;color:#e5c77f}
+main{max-width:1100px;margin:20px auto;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{background:white;padding:18px;border-radius:12px;box-shadow:0 2px 10px #00000010}
+h2{color:var(--navy);font-size:19px;border-bottom:2px solid var(--gold);padding-bottom:8px}
+label{display:block;font-weight:bold;font-size:13px;margin:12px 0 5px}
+input,textarea,select{width:100%;padding:11px;border:1px solid #ccc;border-radius:6px;font-size:15px;background:white}
+textarea{min-height:80px;resize:vertical}
+button{border:0;border-radius:6px;padding:11px 15px;font-weight:bold;cursor:pointer;margin-top:12px}
+.order{background:var(--gold);color:#17283e;width:100%;font-size:16px}
+#preview{background:white;padding:28px;min-height:600px;position:relative;overflow:hidden;font-size:14px;line-height:1.55;font-family:Georgia,serif}
+#preview:after{content:var(--wm,"APERÇU");position:absolute;top:-30%;left:-30%;width:160%;height:160%;overflow:hidden;text-align:center;font-size:30px;font-weight:bold;line-height:3;color:rgba(155,34,34,.17);transform:rotate(-28deg);pointer-events:none;z-index:2;font-family:Arial,sans-serif}
+#preview.paid:after{content:none!important;display:none!important}
+#preview p{margin:0 0 12px;white-space:pre-wrap}
+.row{display:flex;justify-content:space-between;gap:16px}
+.right{text-align:right}
+.note{font-size:13px;color:#555;line-height:1.5}
+footer{text-align:center;padding:20px;color:#555;font-size:13px}
+.status{padding:11px 13px;border-radius:8px;font-weight:bold;font-size:14px;margin:12px 0}
+.status.locked{background:#fdf3e1;color:#8a5d0a;border:1px solid #ecd199}
+.status.unlocked{background:#e6f4ea;color:#1e6b34;border:1px solid #a9d8b6}
+.pay-box{background:#f7f9fc;border:1px solid #dde3ec;border-radius:8px;padding:12px 14px;margin:12px 0}
+.pay-box ol{margin:8px 0 0;padding-left:20px;font-size:13px;line-height:1.7;color:#333}
+.ref-box{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--navy);color:white;border-radius:8px;padding:10px 14px;margin:12px 0;font-size:13px}
+.ref-box strong{color:#e5c77f;font-size:17px;letter-spacing:1px}
+.ref-box button{margin:0;padding:6px 10px;font-size:12px;background:#ffffff22;color:white}
+.proof{background:#25d366;color:#0b2b17;width:100%;font-size:15px}
+.unlock,.download{background:var(--navy);color:white;width:100%;font-size:15px}
+.download:disabled{background:#c9ced6;color:#777;cursor:not-allowed}
+.code-input{font-size:12px;word-break:break-all;min-height:70px}
+@media(max-width:750px){main{grid-template-columns:1fr}.panel{padding:14px}}
+@media print{body{background:white}header,.editor,footer{display:none!important}main{display:block;margin:0;padding:0}.panel{box-shadow:none;padding:0}#preview{min-height:0}#preview:after{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.ft{text-align:center;color:var(--navy);margin:0 0 12px;font-size:19px}
+.it,.pt{width:100%;border-collapse:collapse;margin-bottom:10px}
+.it th{text-align:left;width:32%;background:#f3f5f8}
+.it th,.it td,.pt th,.pt td{border:1px solid #bbb;padding:6px;font-size:13px;vertical-align:top;white-space:pre-wrap}
+.pt th{background:#f3f5f8}
+#preview{font-family:Arial,sans-serif}
+#preview h4{margin:14px 0 4px;color:var(--navy);font-size:14px;border-bottom:1px solid var(--gold)}
+.field-group{border:1px solid #ddd;border-radius:8px;padding:12px;margin:12px 0}
+.remove{background:#f8e5e5;color:#9b2222;padding:7px 10px}
+.add{background:#e9eef5;color:var(--navy)}
+</style>
+</head>
+<body>
+<header><h1>MAIGE SERVICES</h1><p>Générateur de fiches pédagogiques</p></header>
+<main>
+<section class="panel editor">
+<h2>1. En-tête de la fiche</h2>
+<label>Nom de l'enseignant(e)</label><input id="name" placeholder="Ex. : Aurélie Mboumba" oninput="updatePreview()">
+<label>Établissement</label><input id="school" placeholder="Ex. : CEG de Nzeng-Ayong" oninput="updatePreview()">
+<label>Discipline</label><input id="subject" placeholder="Ex. : Mathématiques" oninput="updatePreview()">
+<label>Classe</label><input id="level" placeholder="Ex. : 4e" oninput="updatePreview()">
+<label>Effectif (facultatif)</label><input id="size" placeholder="Ex. : 45" oninput="updatePreview()">
+<label>Date</label><input id="date" type="date" oninput="updatePreview()">
+<label>Durée de la séance</label><input id="duration" placeholder="Ex. : 55 min" oninput="updatePreview()">
+<h2>2. La leçon</h2>
+<label>Titre de la leçon</label><input id="title" placeholder="Ex. : Les fractions égales" oninput="updatePreview()">
+<button class="order" type="button" onclick="genFiche()">✨ Générer ma fiche automatiquement</button>
+<p class="note">Remplissez la <strong>discipline</strong>, la <strong>classe</strong>, le <strong>titre</strong> et la durée, puis touchez ce bouton : objectifs, matériel, phases et évaluation sont proposés. C'est une fiche de départ <strong>générale</strong> : complétez-la avec le contenu réel de votre leçon.</p>
+<label>Objectifs</label><textarea id="objectives" placeholder="À la fin de la séance, l'élève sera capable de..." oninput="updatePreview()"></textarea>
+<label>Pré-requis (facultatif)</label><textarea id="prereq" oninput="updatePreview()"></textarea>
+<label>Supports et matériel (facultatif)</label><textarea id="supports" placeholder="Manuel, tableau, craie, affiche..." oninput="updatePreview()"></textarea>
+<h2>3. Déroulement de la séance</h2>
+<div id="phases"></div>
+<button class="add" type="button" onclick="addPhase()">+ Ajouter une phase</button>
+<label>Évaluation (facultatif)</label><textarea id="evaluation" placeholder="Exercice d'application, question orale..." oninput="updatePreview()"></textarea>
+<label>Remarques (facultatif)</label><textarea id="remarks" oninput="updatePreview()"></textarea>
+<h2>4. Obtenir la fiche finale</h2>
+<p class="note">La création et l'aperçu sont gratuits. Pour télécharger votre fiche en PDF, le tarif est de <strong>1 000 FCFA par fiche</strong>. Le code reçu débloque <strong>la fiche de cette leçon</strong> (discipline, classe et titre) : vous pourrez ensuite la modifier librement, en ligne ou dans Word. Changer de leçon demande un nouveau code. Le téléchargement reste bloqué jusqu'à la validation de votre paiement par Maige Services.</p>
+<div id="statusBox" class="status locked">🔒 Téléchargement PDF verrouillé – paiement non validé</div>
+<div class="ref-box"><div>Votre référence de commande<br><strong id="refText">—</strong></div><button type="button" onclick="changeRef()">Utiliser une autre référence</button></div>
+<div class="ref-box"><div>Empreinte de votre leçon<br><strong id="empText">—</strong></div></div>
+<label>Moyen de paiement</label>
+<select id="payment" onchange="updatePayInfo()"><option value="Airtel Money">Airtel Money</option><option value="Moov Money">Moov Money</option></select>
+<div class="pay-box"><strong>Comment débloquer votre fiche ?</strong>
+<ol>
+<li>Envoyez <strong>1 000 FCFA</strong> par <strong id="payMethodText">Airtel Money</strong> <span id="payNumberText"></span></li>
+<li>Indiquez votre référence <strong class="refInline">—</strong> si possible dans le motif du transfert.</li>
+<li>Touchez « Envoyer ma preuve de paiement » et transmettez la capture d'écran ou le SMS de confirmation sur WhatsApp.</li>
+<li>Après vérification, Maige Services vous envoie un <strong>code de déblocage</strong> (un long texte). Copiez-le et collez-le ci-dessous <strong>sans modifier votre nom ni la discipline, la classe et le titre de la leçon</strong>.</li>
+</ol></div>
+<button class="order" type="button" onclick="orderLM()">Commander ma fiche – 1 000 FCFA</button>
+<button class="proof" type="button" onclick="sendProof()">📎 Envoyer ma preuve de paiement sur WhatsApp</button>
+<div id="unlockBox">
+<label>Code de déblocage reçu de Maige Services</label>
+<textarea id="unlockCode" class="code-input" placeholder="Collez ici le code reçu sur WhatsApp" autocomplete="off"></textarea>
+<button class="unlock" type="button" onclick="unlockLM()">🔓 Débloquer ma fiche</button>
+</div>
+<button class="download" id="downloadBtn" type="button" onclick="downloadPDF()" disabled>⬇ Télécharger ma fiche (PDF)</button>
+<button class="download" id="wordBtn" type="button" onclick="downloadWord()" disabled style="margin-top:8px">⬇ Télécharger en Word (modifiable)</button>
+<p class="note" id="downloadNote">Le bouton de téléchargement s'activera après validation de votre paiement. Conservez votre référence.</p>
+</section>
+<section class="panel">
+<h2>Aperçu de votre fiche</h2>
+<div id="preview"></div>
+</section>
+</main>
+<footer>© Maige Services – Vos services, notre engagement !</footer>
+<script>
+const CONFIG={WHATSAPP:"24165274677",AIRTEL_NUMBER:"074 57 95 38",MOOV_NUMBER:"065 27 46 77",PUBKEY:{"kty": "EC", "crv": "P-256", "x": "9SccMnLE70fQg5Y30mffdMCbkXUtbe2uTBkOHqjeWlc", "y": "cnqEAPm5rzguo3VrcSwULm95bHL2vCcrLOro6a4XtL0"}};
+function value(id){return document.getElementById(id).value.trim();}
+function frDate(){const v=value("date");const d=v?new Date(v+"T12:00:00"):new Date();return d.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});}
+const IDS=["name","school","subject","level","size","date","duration","title","objectives","prereq","supports","evaluation","remarks"];
+function addPhase(v){
+ v=v||["","","",""];const d=document.createElement("div");d.className="field-group ph";
+ [["Phase","ph-n","Ex. : Introduction"],["Durée","ph-d","Ex. : 10 min"],["Activités de l'enseignant","ph-t","Ce que fait l'enseignant"],["Activités des élèves","ph-e","Ce que font les élèves"]].forEach((x,i)=>{
+  const l=document.createElement("label");l.textContent=x[0];const e=document.createElement(i>1?"textarea":"input");e.className=x[1];e.placeholder=x[2];e.value=v[i]||"";e.oninput=updatePreview;d.appendChild(l);d.appendChild(e);});
+ const b=document.createElement("button");b.type="button";b.className="remove";b.textContent="Supprimer cette phase";b.onclick=function(){d.remove();updatePreview();};d.appendChild(b);
+ document.getElementById("phases").appendChild(d);
+}
+function getPhases(){return [...document.querySelectorAll("#phases .ph")].map(d=>[".ph-n",".ph-d",".ph-t",".ph-e"].map(s=>d.querySelector(s).value.trim()));}
+function saveForm(){const s={ph:getPhases()};IDS.forEach(i=>{s[i]=document.getElementById(i).value;});lsSet("maige_fp_form",JSON.stringify(s));}
+function restore(){
+ try{const s=JSON.parse(lsGet("maige_fp_form")||"null");if(!s)return false;
+  IDS.forEach(i=>{if(s[i]!=null)document.getElementById(i).value=s[i];});
+  (s.ph||[]).forEach(p=>addPhase(p));return (s.ph||[]).length>0;
+ }catch(e){return false;}
+}
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+let emp="",seq=0;
+async function digest(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].slice(0,4).map(x=>x.toString(16).padStart(2,"0")).join("").toUpperCase();}
+async function updatePreview(){
+ const P=document.getElementById("preview");P.innerHTML="";const parts=[];
+ P.appendChild(el("h3","ft","FICHE PÉDAGOGIQUE"));
+ const t=el("table","it");
+ [["Établissement",value("school")],["Enseignant(e)",value("name")],["Discipline",value("subject")],["Classe",value("level")+(value("size")?" ("+value("size")+" élèves)":"")],["Date",frDate()],["Durée",value("duration")]].forEach(r=>{
+  if(!r[1])return;const tr=el("tr");tr.appendChild(el("th",null,r[0]));tr.appendChild(el("td",null,r[1]));t.appendChild(tr);parts.push(r[0]+":"+r[1]);});
+ P.appendChild(t);
+ const sec=(h,x)=>{if(!x)return;P.appendChild(el("h4",null,h));P.appendChild(el("p",null,x));parts.push(h+":"+x);};
+ sec("Titre de la leçon",value("title"));sec("Objectifs",value("objectives"));sec("Pré-requis",value("prereq"));sec("Supports et matériel",value("supports"));
+ const ph=getPhases().filter(r=>r.some(Boolean));
+ if(ph.length){P.appendChild(el("h4",null,"Déroulement de la séance"));
+  const pt=el("table","pt"),hr=el("tr");["Phase et durée","Activités de l'enseignant","Activités des élèves"].forEach(h=>hr.appendChild(el("th",null,h)));pt.appendChild(hr);
+  ph.forEach(r=>{const tr=el("tr");tr.appendChild(el("td",null,r[0]+(r[1]?"\n("+r[1]+")":"")));tr.appendChild(el("td",null,r[2]));tr.appendChild(el("td",null,r[3]));pt.appendChild(tr);parts.push(r.join("~"));});
+  P.appendChild(pt);}
+ sec("Évaluation",value("evaluation"));sec("Remarques",value("remarks"));
+ if(!parts.length)P.appendChild(el("p",null,"Remplissez le formulaire pour voir votre fiche."));
+ saveForm();
+ const nz=x=>value(x).toLowerCase().replace(/\s+/g," ").trim(),ok=nz("subject")&&nz("level")&&nz("title"),my=++seq,h=ok?await digest([nz("subject"),nz("level"),nz("title")].join("|")):"";
+ if(my!==seq)return;
+ emp=h;document.getElementById("empText").textContent=emp||"—";await recheck();
+}
+const LS_REF="maige_fp_ref",LS_CODE="maige_fp_code";
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+let memRef=null,memCode=null,unlocked=false;
+function newRef(){const c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<6;i++)s+=c[Math.floor(Math.random()*c.length)];return "MF-"+s;}
+function getRef(){let r=lsGet(LS_REF)||memRef;if(!r){r=newRef();memRef=r;lsSet(LS_REF,r);}return r;}
+function normName(){return value("name").toLowerCase().replace(/\s+/g," ").trim();}
+function b64uToBytes(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
+let keyP=null;
+async function verifyCode(code){
+ try{
+  code=(code||"").replace(/\s+/g,"");
+  if(!code||!normName()||!emp||!window.crypto||!crypto.subtle)return false;
+  if(!keyP)keyP=crypto.subtle.importKey("jwk",CONFIG.PUBKEY,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+  return await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},await keyP,b64uToBytes(code),new TextEncoder().encode("FP|"+getRef()+"|"+normName()+"|"+emp));
+ }catch(e){return false;}
+}
+async function recheck(){const s=lsGet(LS_CODE)||memCode;unlocked=s?await verifyCode(s):false;updateLockUI();}
+function isUnlocked(){return unlocked;}
+function updateLockUI(){
+ const u=isUnlocked(),st=document.getElementById("statusBox"),b=document.getElementById("downloadBtn"),n=document.getElementById("downloadNote");
+ document.getElementById("refText").textContent=getRef();
+ document.querySelectorAll(".refInline").forEach(e=>e.textContent=getRef());
+ if(u){st.className="status unlocked";st.textContent="✅ Paiement validé – téléchargement PDF débloqué";b.disabled=false;n.textContent="Dans la fenêtre qui s'ouvre, choisissez « Enregistrer au format PDF » comme imprimante de destination.";document.getElementById("unlockBox").style.display="none";}
+ else{st.className="status locked";st.textContent="🔒 Téléchargement PDF verrouillé – paiement non validé";b.disabled=true;n.textContent="Le bouton de téléchargement s'activera après validation de votre paiement. Conservez votre référence.";document.getElementById("unlockBox").style.display="block";}
+ document.getElementById("wordBtn").disabled=!u;document.getElementById("preview").classList.toggle("paid",u);
+}
+function updatePayInfo(){
+ const m=value("payment");document.getElementById("payMethodText").textContent=m;
+ const num=m==="Moov Money"?CONFIG.MOOV_NUMBER:CONFIG.AIRTEL_NUMBER;
+ document.getElementById("payNumberText").innerHTML="au numéro <strong></strong>.";
+ document.querySelector("#payNumberText strong").textContent=num;
+}
+function changeRef(){
+ const r=prompt("Saisissez votre référence de commande existante (ex. : MF-AB12CD) :");
+ if(!r)return;
+ const c=r.trim().toUpperCase();
+ if(!/^MF-[A-Z0-9]{6}$/.test(c)){alert("Référence invalide. Elle doit ressembler à : MF-AB12CD");return;}
+ memRef=c;lsSet(LS_REF,c);try{localStorage.removeItem(LS_CODE);}catch(e){}
+ memCode=null;recheck();
+}
+function wa(text){window.open("https://wa.me/"+CONFIG.WHATSAPP+"?text="+encodeURIComponent(text),"_blank");}
+function orderLM(){if(needLesson())return;
+ if(!value("name")){alert("Veuillez renseigner votre nom et prénom avant de commander.");document.getElementById("name").focus();return;}
+ wa("Bonjour Maige Services, je souhaite commander ma fiche.\nRéférence : "+getRef()+"\nNom : "+value("name")+"\nType : "+"Fiche pédagogique"+"\nEmpreinte de la leçon : "+emp+"\nTéléphone : "+value("phone")+"\nPaiement choisi : "+value("payment")+"\nPrix : 1 000 FCFA.\nMerci de m'indiquer la procédure de paiement.");
+}
+function sendProof(){if(needLesson())return;
+ if(!value("name")){alert("Veuillez renseigner votre nom et prénom avant d'envoyer votre preuve de paiement.");document.getElementById("name").focus();return;}
+ wa("Bonjour Maige Services, voici ma preuve de paiement pour ma fiche ("+"Fiche pédagogique"+").\nRéférence : "+getRef()+"\nNom : "+value("name")+"\nTéléphone : "+value("phone")+"\nPaiement effectué par : "+value("payment")+"\nMontant : 1 000 FCFA\nJe joins ci-dessous la capture d'écran / le SMS de confirmation. Merci de valider mon paiement et de m'envoyer mon code de déblocage.");
+}
+async function unlockLM(){if(needLesson())return;
+ const e=document.getElementById("unlockCode").value.replace(/\s+/g,"");
+ if(!e){alert("Veuillez coller votre code de déblocage.");return;}
+ if(!value("name")){alert("Saisissez d'abord votre nom et prénom, exactement comme dans votre commande.");return;}
+ if(await verifyCode(e)){
+  memCode=e;lsSet(LS_CODE,e);document.getElementById("unlockCode").value="";
+  await recheck();updatePreview();
+  alert("Paiement validé. Votre téléchargement PDF est débloqué.");
+ }else{alert("Code incorrect. Vérifiez que le code est complet et que votre nom est écrit comme lors de la commande (référence "+getRef()+").");}
+}
+//<G
+function mins(s){s=(s||"").toLowerCase();let m=0;const h=s.match(/(\d+)\s*h\s*(\d+)?/);if(h)m=+h[1]*60+(h[2]?+h[2]:0);else{const n=s.match(/\d+/);if(n)m=+n[0];}return m>=20&&m<=240?m:55;}
+function cat(s){s=(s||"").toLowerCase();if(/math/.test(s))return"m";if(/fran|lettre|lecture|orthograph|grammaire|conjug|expression/.test(s))return"f";if(/svt|physique|chimie|science|techno/.test(s))return"s";if(/histoire|g[ée]o|ecm|civique|philo/.test(s))return"h";if(/anglais|espagnol|allemand|english/.test(s))return"a";return"d";}
+function build(su,lv,ti,total){
+ const c=cat(su),T="« "+ti+" »";
+ const O={m:["comprendre la notion "+T,"appliquer cette notion pour résoudre des exercices","expliquer sa démarche avec ses propres mots"],
+  f:["identifier et comprendre "+T,"l'employer correctement dans des phrases ou un court texte","corriger des erreurs liées à cette notion"],
+  s:["observer et décrire les faits liés à "+T,"interpréter des résultats ou un schéma","retenir et utiliser le vocabulaire scientifique de la leçon"],
+  h:["situer et décrire les faits ou les lieux liés à "+T,"expliquer les causes et les conséquences principales","retenir les repères essentiels de la leçon"],
+  a:["comprendre et reconnaître "+T,"l'utiliser à l'oral et à l'écrit dans des phrases simples","réutiliser le vocabulaire de la leçon"],
+  d:["comprendre la notion "+T,"l'appliquer dans des exercices de "+su,"expliquer ce qu'il a retenu avec ses propres mots"]}[c];
+ const S={m:"Manuel de mathématiques, tableau, craie, règle, ardoises ou cahiers d'exercices",f:"Manuel de français, tableau, texte ou phrases support, cahiers",s:"Manuel, schémas au tableau, matériel d'observation ou d'expérience selon la leçon",h:"Manuel, cartes, documents (textes, images), tableau",a:"Manuel, images, tableau, dialogue ou enregistrement si disponible",d:"Manuel de "+su+", tableau, craie, cahiers"}[c];
+ const D={m:"un exemple chiffré ou un petit problème",f:"un texte ou des phrases exemples",s:"une observation, un schéma ou une expérience",h:"un document (carte, texte, image)",a:"un court dialogue ou des images",d:"une situation ou un document support"}[c];
+ const r=[.15,.35,.20],d=r.map(x=>Math.max(5,Math.round(total*x/5)*5));d.push(Math.max(5,total-d[0]-d[1]-d[2]));
+ const ph=[["Introduction",d[0]+" min","Accueille les élèves, vérifie les pré-requis par quelques questions orales, annonce le thème "+T+" et les objectifs.","Répondent aux questions et rappellent ce qu'ils savent déjà."],
+  ["Découverte",d[1]+" min","Propose "+D+" sur "+T+" et guide l'observation.","Observent, cherchent et proposent des réponses."],
+  ["Synthèse",d[2]+" min","Fait dégager la règle ou l'essentiel, puis fait copier la trace écrite au tableau.","Participent à la formulation du résumé et le copient."],
+  ["Application et évaluation",d[3]+" min","Donne un exercice d'application, circule dans les rangs et corrige avec la classe.","Font l'exercice, proposent leurs réponses et corrigent leurs erreurs."]];
+ return {obj:"À la fin de la séance, l'élève sera capable de :\n- "+O.join(" ;\n- ")+".",pre:"Notions étudiées lors des séances précédentes en "+su+" ("+lv+"), en lien avec "+T+".",sup:S,ph:ph,ev:"Exercice d'application sur "+T+" et questions orales de contrôle de la compréhension."};
+}
+//G>
+function genFiche(){
+ const su=value("subject"),lv=value("level"),ti=value("title");
+ if(!su||!lv||!ti){alert("Renseignez d'abord la discipline, la classe et le titre de la leçon.");return;}
+ if((value("objectives")||getPhases().some(r=>r[2]||r[3]))&&!confirm("Remplacer le contenu actuel (objectifs, matériel, phases, évaluation) par une fiche de départ ?"))return;
+ if(!value("duration"))document.getElementById("duration").value="55 min";
+ const b=build(su,lv,ti,mins(value("duration")));
+ document.getElementById("objectives").value=b.obj;document.getElementById("prereq").value=b.pre;document.getElementById("supports").value=b.sup;document.getElementById("evaluation").value=b.ev;
+ document.getElementById("phases").innerHTML="";b.ph.forEach(p=>addPhase(p));updatePreview();
+}
+function needLesson(){if(!value("subject")||!value("level")||!value("title")){alert("Renseignez d'abord la discipline, la classe et le titre de la leçon.");return true;}return false;}
+function downloadWord(){
+ if(!isUnlocked()){alert("Téléchargement verrouillé : votre paiement n'a pas encore été validé par Maige Services.");return;}
+ const css="body{font-family:Arial;font-size:12pt}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:5px;vertical-align:top}th{background:#eee;text-align:left}h3{text-align:center}h4{color:#102746;border-bottom:1px solid #c69b42}";
+ const h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Fiche pédagogique</title><style>'+css+'</style></head><body>'+document.getElementById("preview").innerHTML.replace(/\n/g,"<br>")+'</body></html>';
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff",h],{type:"application/msword"}));a.download="Fiche pedagogique - "+(value("name")||"enseignant")+".doc";document.body.appendChild(a);a.click();a.remove();
+}
+function downloadPDF(){
+ if(!isUnlocked()){alert("Téléchargement verrouillé : votre paiement n'a pas encore été validé par Maige Services.");return;}
+ if(!value("name")){alert("Veuillez renseigner votre nom et prénom avant de télécharger votre fiche.");document.getElementById("name").focus();return;}
+ updatePreview();
+ const t=document.title;document.title="Fiche pédagogique - "+value("name");window.print();
+ setTimeout(()=>{document.title=t;},1500);
+}
+document.getElementById("preview").style.setProperty("--wm",'"'+"APERÇU MAIGE SERVICES   ".repeat(220)+'"');
+if(!restore()){addPhase(["Introduction","10 min","",""]);addPhase(["Développement","30 min","",""]);addPhase(["Conclusion et évaluation","15 min","",""]);}
+if(!document.getElementById("date").value)document.getElementById("date").value=new Date().toISOString().slice(0,10);
+updatePayInfo();updateLockUI();updatePreview();
+</script>
+</body>
+</html>
