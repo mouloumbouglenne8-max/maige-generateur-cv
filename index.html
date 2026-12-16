@@ -53,6 +53,8 @@ footer{text-align:center;padding:20px;color:#555;font-size:13px}
 @media(max-width:750px){main{grid-template-columns:1fr}.panel{padding:14px}}
 @media print{body{background:white}header,.editor,.no-print,footer{display:none!important}main{display:block;margin:0;padding:0}.panel{box-shadow:none;padding:0}#preview{min-height:0}#preview:after{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 #preview.paid:after{content:none!important;display:none!important}
+@page{margin:0}
+@media print{.panel h2{display:none!important}#preview{padding:16mm!important;min-height:0!important}tr{break-inside:avoid;page-break-inside:avoid}h3,h4{break-after:avoid;page-break-after:avoid}}
 </style>
 </head>
 <body>
@@ -140,7 +142,7 @@ let educationCount=0,experienceCount=0;
 function addEducation(){educationCount++;const d=document.createElement("div");d.className="field-group";d.innerHTML=`<h3>Formation ${educationCount}</h3><label>Diplôme / Niveau</label><input class="edu-diploma" placeholder="Ex. : Baccalauréat" oninput="updatePreview()"><label>Établissement</label><input class="edu-school" placeholder="Nom de l'établissement" oninput="updatePreview()"><label>Année</label><input class="edu-year" placeholder="Ex. : 2024" oninput="updatePreview()"><button type="button" class="remove" onclick="this.parentElement.remove();updatePreview()">Supprimer</button>`;document.getElementById("educationList").appendChild(d);}
 function addExperience(){experienceCount++;const d=document.createElement("div");d.className="field-group";d.innerHTML=`<h3>Expérience ${experienceCount}</h3><label>Poste occupé</label><input class="exp-job" placeholder="Ex. : Secrétaire" oninput="updatePreview()"><label>Entreprise</label><input class="exp-company" placeholder="Nom de l'entreprise" oninput="updatePreview()"><label>Période</label><input class="exp-period" placeholder="Ex. : 2022 - 2024" oninput="updatePreview()"><label>Missions réalisées</label><textarea class="exp-tasks" placeholder="Décrivez vos missions..." oninput="updatePreview()"></textarea><button type="button" class="remove" onclick="this.parentElement.remove();updatePreview()">Supprimer</button>`;document.getElementById("experienceList").appendChild(d);}
 function value(id){return document.getElementById(id).value.trim();}
-let lastKey="";
+let 
 function updatePreview(){
  document.getElementById("pName").textContent=value("name")||"Votre nom et prénom";
  document.getElementById("pJob").textContent=value("job")||"Votre profession";
@@ -204,7 +206,7 @@ function changeRef(){
  const c=r.trim().toUpperCase();
  if(!/^MS-[A-Z0-9]{6}$/.test(c)){alert("Référence invalide. Elle doit ressembler à : MS-AB12CD");return;}
  memRef=c;lsSet(LS_REF,c);try{localStorage.removeItem(LS_CODE);}catch(e){}
- memCode=null;lastKey="";recheck();
+ memCode=null;recheck();
 }
 function sendProof(){
  if(!value("name")){alert("Veuillez renseigner votre nom et prénom avant d'envoyer votre preuve de paiement.");document.getElementById("name").focus();return;}
