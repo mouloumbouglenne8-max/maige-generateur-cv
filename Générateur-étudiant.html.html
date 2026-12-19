@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Page de garde et plan pour étudiants – Maige Services</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#1c2733;--mute:#5d6b7a;--line:#d5dde6;--brand:#1f4e79;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#121820;--card:#1b2430;--ink:#e8edf2;--mute:#9aa8b6;--line:#2f3b49;--brand:#6fa8dc;--on:#10202f}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Arial,Helvetica,sans-serif}
+.ui{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:4px 0}.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+label{display:block;font-weight:bold;font-size:14px;margin:12px 0 4px}
+label:first-child{margin-top:0}
+select,input,textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.chk{display:flex;gap:8px;align-items:center;font-weight:normal;margin-top:12px}
+.chk input{width:auto}
+button{padding:11px 16px;border-radius:8px;border:1px solid var(--brand);background:var(--brand);color:var(--on);font:inherit;font-weight:bold;cursor:pointer;margin:10px 8px 0 0}
+button.alt{background:transparent;color:var(--brand)}
+.note{font-size:12px;color:var(--mute)}
+.wrap{overflow-x:auto;padding:0 16px 24px}
+.paper{overflow:hidden;background:#fff;color:#000;width:794px;min-height:1123px;box-sizing:border-box;margin:0 auto 18px;padding:60px 70px;font-family:"Times New Roman",Times,serif;box-shadow:0 1px 6px rgba(0,0,0,.25);position:relative}
+.cov{display:flex;flex-direction:column;align-items:center;text-align:center;min-height:1003px;justify-content:space-between}
+.cov .top{font-size:16px;line-height:1.5}
+.cov .devise{font-size:13px;font-style:italic}
+.cov .kind{font-size:30px;font-weight:bold;letter-spacing:2px;margin:0}
+.cov .titre{border:2px solid #000;padding:18px 22px;font-size:26px;font-weight:bold;margin:20px 0 0}
+.cov .meta{align-self:stretch;display:flex;justify-content:space-between;gap:20px;text-align:left;font-size:17px}
+.cov .meta div{flex:1;line-height:1.6}
+.cov .bot{font-size:17px}
+.paper h2{text-align:center;font-size:24px;margin:0 0 28px;letter-spacing:1px}
+.paper ol,.paper ul{margin:0;padding:0;list-style:none}
+.row{display:flex;align-items:baseline;gap:6px;font-size:17px;margin:7px 0}
+.row .dots{flex:1;border-bottom:1px dotted #000;transform:translateY(-3px)}
+.row.l1{font-weight:bold;margin-top:14px}
+.row.l2{padding-left:28px;font-size:16px}
+.row .pg{min-width:28px;text-align:right}
+.paper:after{content:var(--wm,"APERÇU");position:absolute;top:-30%;left:-30%;width:160%;height:160%;overflow:hidden;text-align:center;font-size:30px;font-weight:bold;line-height:3;color:rgba(155,34,34,.17);transform:rotate(-28deg);pointer-events:none;z-index:2}
+.paper.paid:after{content:none!important;display:none!important}
+.status{padding:11px 13px;border-radius:8px;font-weight:bold;font-size:14px;margin:12px 0}
+.status.locked{background:#fdf3e1;color:#8a5d0a;border:1px solid #ecd199}
+.status.unlocked{background:#e6f4ea;color:#1e6b34;border:1px solid #a9d8b6}
+.pay-box{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:12px 0;font-size:14px}
+.pay-box ol{margin:8px 0 0;padding-left:20px;line-height:1.7}
+.ref-box{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#102746;color:#fff;border-radius:8px;padding:10px 14px;margin:12px 0;font-size:13px}
+.ref-box strong{color:#e5c77f;font-size:17px;letter-spacing:1px}
+button.full{width:100%;margin-right:0}
+button.wa{background:#25d366;border-color:#25d366;color:#0b2b17}
+button:disabled{opacity:.45;cursor:not-allowed}
+.code{font-size:12px;word-break:break-all;min-height:70px}
+@media print{
+ .paper:after{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{background:#fff}.ui,.note{display:none}.wrap{padding:0;overflow:visible}
+ .paper{box-shadow:none;margin:0;width:auto;min-height:0;page-break-after:always;height:277mm;padding:20mm}
+ .cov{min-height:0;height:100%}
+ @page{size:A4;margin:0}
+}
+</style>
+</head>
+<body>
+<div class="ui">
+<h1>Page de garde et plan pour étudiants</h1>
+<p class="sub">Maige Services – Remplissez les champs, vérifiez l’aperçu, puis enregistrez en PDF.</p>
+<div class="card">
+<label for="type">Type de document</label>
+<select id="type"><option>Rapport de stage</option><option>Mémoire</option><option>Exposé / dossier</option></select>
+<label for="titre">Intitulé du travail</label><input id="titre" placeholder="Ex. : La gestion des stocks dans une PME">
+<label for="auteur">Votre nom et prénom</label><input id="auteur">
+<label for="niveau">Niveau et filière</label><input id="niveau" placeholder="Ex. : Licence 3 – Gestion">
+<label for="etab">Établissement</label><input id="etab" placeholder="Ex. : Université Omar Bongo">
+<label for="enc">Encadrant académique</label><input id="enc">
+<label for="maitre">Maître de stage (si stage)</label><input id="maitre">
+<label for="struct">Structure d’accueil (si stage)</label><input id="struct">
+<label for="annee">Année académique</label><input id="annee" placeholder="Ex. : 2025-2026">
+<label for="ville">Ville</label><input id="ville" placeholder="Ex. : Libreville">
+<label for="mini">Ministère (facultatif)</label><input id="mini" placeholder="Ex. : Ministère de l’Enseignement supérieur">
+<label class="chk"><input type="checkbox" id="rep" checked> Afficher « République gabonaise – Union, Travail, Justice »</label>
+<button id="go">Mettre à jour l’aperçu</button>
+</div>
+<p class="note">Ceci est un modèle de présentation. Respectez toujours les consignes de votre établissement (police, marges, plan imposé). Les numéros de page du sommaire sont à compléter : touchez un « … » pour le modifier. Saisissez votre nom exactement comme vous voulez qu’il apparaisse : le code de déblocage y est lié.</p>
+<div class="card" id="payCard">
+<h1 style="font-size:18px">Télécharger le PDF</h1>
+<p class="note" style="font-size:14px">L’aperçu est gratuit. Le téléchargement du PDF final coûte <strong id="priceTxt"></strong>. Il reste bloqué jusqu’à la validation de votre paiement par Maige Services.</p>
+<div id="statusBox" class="status locked">🔒 Téléchargement PDF verrouillé – paiement non validé</div>
+<div class="ref-box"><div>Votre référence de commande<br><strong id="refText">—</strong></div><button type="button" class="alt" style="margin:0;color:#fff;border-color:#fff" onclick="changeRef()">Autre référence</button></div>
+<label for="payment">Moyen de paiement</label>
+<select id="payment"><option>Airtel Money</option><option>Moov Money</option></select>
+<div class="pay-box"><strong>Comment débloquer votre PDF ?</strong>
+<ol>
+<li>Envoyez <strong class="priceInline"></strong> par <strong id="payMethodText">Airtel Money</strong> <span id="payNumberText"></span></li>
+<li>Indiquez votre référence <strong class="refInline">—</strong> dans le motif du transfert si possible.</li>
+<li>Appuyez sur « Envoyer ma preuve de paiement » et transmettez la capture d’écran sur WhatsApp.</li>
+<li>Après vérification, vous recevez un <strong>code de déblocage</strong>. Collez-le ci-dessous, <strong>sans modifier le nom</strong> saisi dans « Votre nom et prénom ».</li>
+</ol></div>
+<button class="full" type="button" onclick="orderDoc()">Commander mon document</button>
+<button class="full wa" type="button" onclick="sendProof()">📎 Envoyer ma preuve de paiement sur WhatsApp</button>
+<div id="unlockBox">
+<label for="unlockCode">Code de déblocage reçu de Maige Services</label>
+<textarea id="unlockCode" class="code" placeholder="Collez ici le code reçu sur WhatsApp" autocomplete="off"></textarea>
+<button class="full" type="button" onclick="unlockDoc()">🔓 Débloquer mon PDF</button>
+</div>
+<button class="full" id="downloadBtn" type="button" onclick="downloadPDF()" disabled>⬇ Télécharger mon PDF</button>
+<p class="note" id="downloadNote"></p>
+</div>
+</div>
+<div class="wrap" id="out"></div>
+
+<script>
+var CONFIG={WHATSAPP:"24165274677",AIRTEL_NUMBER:"074 57 95 38",MOOV_NUMBER:"065 27 46 77",PRICE:500,
+ PUBKEY:{"kty":"EC","crv":"P-256","x":"9SccMnLE70fQg5Y30mffdMCbkXUtbe2uTBkOHqjeWlc","y":"cnqEAPm5rzguo3VrcSwULm95bHL2vCcrLOro6a4XtL0"}};
+var unlocked=false,lastKey="",memRef=null,memCode=null,keyP=null;
+var PLANS = {
+ "Rapport de stage": [
+  [1,"Remerciements"],[1,"Introduction"],
+  [1,"I. Présentation de la structure d’accueil"],[2,"1. Historique et statut"],[2,"2. Organisation et fonctionnement"],[2,"3. Activités principales"],
+  [1,"II. Déroulement du stage"],[2,"1. Missions confiées"],[2,"2. Tâches réalisées"],[2,"3. Méthodes et outils utilisés"],
+  [1,"III. Bilan du stage"],[2,"1. Compétences acquises"],[2,"2. Difficultés rencontrées"],[2,"3. Suggestions"],
+  [1,"Conclusion"],[1,"Bibliographie / Webographie"],[1,"Annexes"],[1,"Table des matières"]],
+ "Mémoire": [
+  [1,"Dédicace"],[1,"Remerciements"],[1,"Résumé / Abstract"],[1,"Liste des sigles et abréviations"],
+  [1,"Introduction générale"],[2,"Contexte et justification"],[2,"Problématique"],[2,"Objectifs et hypothèses"],[2,"Méthodologie et plan du travail"],
+  [1,"Première partie : cadre théorique"],[2,"Chapitre 1 : concepts et définitions"],[2,"Chapitre 2 : revue de la littérature"],
+  [1,"Deuxième partie : cadre méthodologique et empirique"],[2,"Chapitre 3 : démarche de recherche"],[2,"Chapitre 4 : présentation des résultats"],
+  [1,"Troisième partie : analyse et recommandations"],[2,"Chapitre 5 : discussion des résultats"],[2,"Chapitre 6 : recommandations"],
+  [1,"Conclusion générale"],[1,"Bibliographie"],[1,"Annexes"],[1,"Table des matières"]],
+ "Exposé / dossier": [
+  [1,"Introduction"],[2,"Présentation du sujet"],[2,"Problématique et annonce du plan"],
+  [1,"I. Première partie"],[2,"1. Premier point"],[2,"2. Deuxième point"],
+  [1,"II. Deuxième partie"],[2,"1. Premier point"],[2,"2. Deuxième point"],
+  [1,"Conclusion"],[1,"Bibliographie / Sources"]]
+};
+var KIND = {"Rapport de stage":"RAPPORT DE STAGE","Mémoire":"MÉMOIRE","Exposé / dossier":"EXPOSÉ"};
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function v(i){return $(i).value.trim()}
+function render(){
+  var pc=unlocked?'paper paid':'paper';
+  var t=v("type"), stage=(t==="Rapport de stage");
+  var top="";
+  if($("rep").checked) top+="<b>RÉPUBLIQUE GABONAISE</b><div class='devise'>Union – Travail – Justice</div><br>";
+  if(v("mini")) top+=esc(v("mini"))+"<br>";
+  if(v("etab")) top+="<b>"+esc(v("etab"))+"</b>";
+  var left="", right="";
+  if(v("auteur")) left+="<b>Présenté par :</b><br>"+esc(v("auteur"))+"<br>";
+  if(v("niveau")) left+="<b>Niveau :</b><br>"+esc(v("niveau"));
+  if(v("enc")) right+="<b>Encadrant académique :</b><br>"+esc(v("enc"))+"<br>";
+  if(stage&&v("maitre")) right+="<b>Maître de stage :</b><br>"+esc(v("maitre"))+"<br>";
+  if(stage&&v("struct")) right+="<b>Structure d’accueil :</b><br>"+esc(v("struct"));
+  var bot=[v("annee")?"Année académique : "+esc(v("annee")):"",v("ville")?esc(v("ville")):""].filter(Boolean).join("<br>");
+  var cover="<div class='"+pc+"'><div class='cov'><div class='top'>"+top+"</div>"+
+   "<div><p class='kind'>"+KIND[t]+"</p><div class='titre'>"+(v("titre")?esc(v("titre")):"[INTITULÉ DU TRAVAIL]")+"</div></div>"+
+   "<div class='meta'><div>"+left+"</div><div>"+right+"</div></div><div class='bot'>"+bot+"</div></div></div>";
+  var rows=PLANS[t].map(function(p){
+    return "<li class='row l"+p[0]+"'><span>"+esc(p[1])+"</span><span class='dots'></span><span class='pg' contenteditable='true'>…</span></li>";
+  }).join("");
+  var plan="<div class='"+pc+"'><h2>SOMMAIRE</h2><ol>"+rows+"</ol></div>";
+  $("out").innerHTML=cover+plan;
+  var k=getRef()+"|"+normName(); if(k!==lastKey){lastKey=k;recheck();}
+}
+$("go").addEventListener("click",render);
+document.querySelectorAll(".ui input,.ui select").forEach(function(e){e.addEventListener("input",render)});
+
+var LS_REF="maige_etu_ref",LS_CODE="maige_etu_code";
+function priceText(){return CONFIG.PRICE.toLocaleString("fr-FR").replace(/\u202f/g," ")+" FCFA"}
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,x){try{localStorage.setItem(k,x)}catch(e){}}
+function newRef(){var c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r="";for(var i=0;i<6;i++)r+=c[Math.floor(Math.random()*c.length)];return "ME-"+r}
+function getRef(){var r=lsGet(LS_REF)||memRef;if(!r){r=newRef();memRef=r;lsSet(LS_REF,r)}return r}
+function normName(){return v("auteur").toLowerCase().replace(/\s+/g," ").trim()}
+function b64uToBytes(x){x=x.replace(/-/g,"+").replace(/_/g,"/");while(x.length%4)x+="=";var b=atob(x),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+async function verifyCode(code){
+ try{
+  code=(code||"").replace(/\s+/g,"");
+  if(!code||!normName()||!window.crypto||!crypto.subtle)return false;
+  if(!keyP)keyP=crypto.subtle.importKey("jwk",CONFIG.PUBKEY,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+  return await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},await keyP,b64uToBytes(code),new TextEncoder().encode(getRef()+"|"+normName()));
+ }catch(e){return false}
+}
+async function recheck(){var s=lsGet(LS_CODE)||memCode;unlocked=s?await verifyCode(s):false;updateLockUI()}
+function updateLockUI(){
+ var u=unlocked,st=$("statusBox"),b=$("downloadBtn"),n=$("downloadNote");
+ $("refText").textContent=getRef();
+ document.querySelectorAll(".refInline").forEach(function(e){e.textContent=getRef()});
+ document.querySelectorAll(".paper").forEach(function(e){e.classList.toggle("paid",u)});
+ if(u){st.className="status unlocked";st.textContent="✅ Paiement validé – téléchargement PDF débloqué";b.disabled=false;n.textContent="Dans la fenêtre qui s’ouvre, choisissez « Enregistrer au format PDF » comme imprimante.";$("unlockBox").style.display="none"}
+ else{st.className="status locked";st.textContent="🔒 Téléchargement PDF verrouillé – paiement non validé";b.disabled=true;n.textContent="Le bouton s’activera après validation de votre paiement. Conservez votre référence de commande.";$("unlockBox").style.display="block"}
+}
+function updatePayInfo(){
+ var m=v("payment");$("payMethodText").textContent=m;
+ $("priceTxt").textContent=priceText();
+ document.querySelectorAll(".priceInline").forEach(function(e){e.textContent=priceText()});
+ var num=m==="Moov Money"?CONFIG.MOOV_NUMBER:CONFIG.AIRTEL_NUMBER;
+ $("payNumberText").innerHTML=num?"au numéro <strong></strong>.":"(numéro communiqué sur WhatsApp).";
+ if(num)document.querySelector("#payNumberText strong").textContent=num;
+}
+function changeRef(){
+ var r=prompt("Saisissez votre référence de commande existante (ex. : ME-AB12CD) :");
+ if(!r)return;
+ var c=r.trim().toUpperCase();
+ if(!/^ME-[A-Z0-9]{6}$/.test(c)){alert("Référence invalide. Elle doit ressembler à : ME-AB12CD");return}
+ memRef=c;lsSet(LS_REF,c);try{localStorage.removeItem(LS_CODE)}catch(e){}
+ memCode=null;lastKey="";recheck();
+}
+function orderDoc(){
+ if(!v("auteur")){alert("Renseignez d’abord votre nom et prénom.");$("auteur").focus();return}
+ var m="Bonjour Maige Services, je souhaite commander mon document étudiant (page de garde et sommaire).\nRéférence : "+getRef()+"\nNom : "+v("auteur")+"\nType : "+v("type")+"\nPaiement choisi : "+v("payment")+"\nPrix : "+priceText()+".\nMerci de m’indiquer la procédure de paiement.";
+ window.open("https://wa.me/"+CONFIG.WHATSAPP+"?text="+encodeURIComponent(m),"_blank");
+}
+function sendProof(){
+ if(!v("auteur")){alert("Renseignez d’abord votre nom et prénom.");$("auteur").focus();return}
+ var m="Bonjour Maige Services, voici ma preuve de paiement pour mon document étudiant.\nRéférence : "+getRef()+"\nNom : "+v("auteur")+"\nPaiement effectué par : "+v("payment")+"\nMontant : "+priceText()+"\nJe joins la capture d’écran / le SMS de confirmation. Merci de valider mon paiement et de m’envoyer mon code de déblocage.";
+ window.open("https://wa.me/"+CONFIG.WHATSAPP+"?text="+encodeURIComponent(m),"_blank");
+}
+async function unlockDoc(){
+ var e=$("unlockCode").value.replace(/\s+/g,"");
+ if(!e){alert("Collez votre code de déblocage.");return}
+ if(!v("auteur")){alert("Saisissez d’abord votre nom et prénom, exactement comme dans votre commande.");return}
+ if(await verifyCode(e)){memCode=e;lsSet(LS_CODE,e);$("unlockCode").value="";await recheck();alert("Paiement validé. Votre téléchargement PDF est débloqué.")}
+ else{alert("Code incorrect. Vérifiez que le code est complet et que votre nom est écrit comme lors de la commande (référence "+getRef()+").")}
+}
+function downloadPDF(){
+ if(!unlocked){alert("Téléchargement verrouillé : paiement non validé.");return}
+ var t=document.title;document.title="Document - "+v("auteur");window.print();
+ setTimeout(function(){document.title=t},1500);
+}
+$("payment").addEventListener("change",updatePayInfo);
+document.documentElement.style.setProperty("--wm",'"'+"APERÇU MAIGE SERVICES   ".repeat(220)+'"');
+updatePayInfo();
+render();
+updateLockUI();
+
+</script>
+</body>
+</html>
